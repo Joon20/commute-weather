@@ -267,16 +267,17 @@ body :is(.shell,.page,.bottom-nav,.app-nav,dialog) :is(button,a,summary):focus-v
 /* My: compact controls and a readable seven-day history on small screens. */
 .account-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 body[data-view="my"] .fortune-fields{gap:14px 12px}
-body[data-view="my"] .fortune-fields label{min-width:0;gap:6px}
+body[data-view="my"] .fortune-fields label{min-width:0;gap:7px;color:#665f5a;font-size:12px;font-weight:500}
 body[data-view="my"] .fortune-fields input,
-body[data-view="my"] .fortune-fields select{box-sizing:border-box;display:block;width:100%;min-width:0;height:46px;min-height:46px;margin:0;padding:0 12px;border-radius:10px;font-size:16px;line-height:1.25}
+body[data-view="my"] .fortune-fields select{box-sizing:border-box;display:block;width:100%;min-width:0;height:42px;min-height:42px;margin:0;padding:0 8px;border-radius:10px;font-size:13px;line-height:1.25}
 body[data-view="my"] .fortune-fields select{padding-right:36px!important;background-position:right 12px center!important;background-size:16px 16px!important}
 body[data-view="my"] .fortune-fields input[type="date"],
 body[data-view="my"] .fortune-fields input[type="time"]{-webkit-appearance:none;appearance:none}
 body[data-view="my"] .fortune-fields input::-webkit-date-and-time-value{text-align:left;min-height:1.25em}
-body[data-view="my"] .fortune-fields textarea{font-size:16px}
+body[data-view="my"] .fortune-fields textarea{padding:9px 8px;font-size:13px;line-height:1.5}
 .shell .place-chip[aria-pressed="true"],
-.shell .place-chip[aria-pressed="true"]:hover{background:#c94c08;border-color:#c94c08;color:#fff}
+.shell .place-chip[aria-pressed="true"]:hover{background:var(--action-soft);border-color:var(--action-border);color:var(--action-text)}
+.shell .place-chip[aria-pressed="true"]::before{content:"✓";display:inline-block;margin-right:5px;color:#df671d;font-weight:700}
 .my-privacy-footer{margin:18px 0 0;text-align:center;font-size:12px;line-height:1.5}
 .my-privacy-footer a{color:#8b7770;text-underline-offset:3px}
 .score-history-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;list-style:none;margin:18px 0 0;padding:0}
@@ -318,3 +319,6 @@ body[data-view="traffic"] .intro .sub{margin:4px 0 0;color:#786e69;font-size:12p
 body[data-view="traffic"] .trip-head{margin:0 0 8px}
 body[data-view="traffic"] .trip-head p:not(.label){margin:0;font-size:12px;line-height:1.65}
 body[data-view="traffic"] .shell .route-option strong{color:#342d2a}
+
+/* Today's aggregate stays secondary to the score and greeting. */
+.score-comparison{display:flex;flex-direction:column;align-items:center;gap:2px;margin:13px auto 0;color:#fff;font-size:13px;line-height:1.45;font-weight:500;word-break:keep-all}.score-comparison[hidden]{display:none}.score-comparison small{color:#ffffffc9;font-size:10px;font-weight:400}

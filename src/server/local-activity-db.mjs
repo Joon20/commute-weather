@@ -22,7 +22,8 @@ export async function openLocalActivityDb(root){
    ON CONFLICT(user_id,score_date) DO UPDATE SET total=excluded.total,weather=excluded.weather,traffic=excluded.traffic,world=excluded.world,updated_at=CURRENT_TIMESTAMP
    WHERE (excluded.weather IS NOT NULL)+(excluded.traffic IS NOT NULL)+(excluded.world IS NOT NULL) >=
          (score_history.weather IS NOT NULL)+(score_history.traffic IS NOT NULL)+(score_history.world IS NOT NULL)`),
-  scoreHistory:db.prepare('SELECT score_date AS date,total,weather,traffic,world,updated_at FROM score_history WHERE user_id=? ORDER BY score_date DESC LIMIT 30')
+  scoreHistory:db.prepare('SELECT score_date AS date,total,weather,traffic,world,updated_at FROM score_history WHERE user_id=? ORDER BY score_date DESC LIMIT 30'),
+  scoreAverage:db.prepare('SELECT COUNT(*) AS count, AVG(total) AS average FROM score_history WHERE score_date=?')
  };
  function user(identity){if(!identity?.sub)return null;let row=find.get(identity.sub);if(!row){upsert.run(identity.sub,identity.name||null);row=find.get(identity.sub)}return row.id}
  return {
@@ -35,6 +36,7 @@ export async function openLocalActivityDb(root){
   route(identity,provider,coords,departure,result){const id=user(identity);if(id)statements.route.run(id,provider,...coords,departure,JSON.stringify(result))},
   saveScore(identity,date,total,scores){const id=user(identity);if(id)statements.saveScore.run(id,date,total,scores.weather??null,scores.traffic??null,scores.world??null)},
   scoreHistory(identity){const id=user(identity);return id?statements.scoreHistory.all(id):[]},
+  scoreAverage(date){return statements.scoreAverage.get(date)},
   close(){db.close()}
  };
 }

@@ -16,6 +16,7 @@ import { composeSmalltalk } from './src/chat/smalltalk.mjs';
 import { createGoogleAuth } from './src/auth/google.mjs';
 import { openLocalActivityDb } from './src/server/local-activity-db.mjs';
 import { openPostgresActivityDb } from './src/server/postgres-activity-db.mjs';
+import { publicScoreAverage } from './src/server/score-average.mjs';
 import { randomBytes } from 'node:crypto';
 import { searchNaverNews } from './src/news/naver.mjs';
 const root=dirname(fileURLToPath(import.meta.url));
@@ -47,6 +48,10 @@ createServer(async(req,res)=>{
  if(externalHost&&url.pathname.startsWith('/api/')){const chat=['/api/chat','/api/route-chat','/api/fortune-chat','/api/briefing','/api/smalltalk'].includes(url.pathname);if(!betaLimit(chat?'chat':'api',chat?120:3000,3600000))return json(res,429,{error:'베타 사용 한도에 도달했어요. 잠시 후 다시 시도해 주세요.'})}
 
  if(req.method==='GET'&&url.pathname==='/api/auth/session'){try{return json(res,200,await googleAuth.status(req.headers.cookie))}catch{return json(res,503,{error:'로그인 상태를 확인하지 못했어요.'})}}
+ if(req.method==='GET'&&url.pathname==='/api/score-average'){
+  if(!activityDb)return json(res,503,{error:'평균 점수를 확인하지 못했어요.'});
+  try{const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return json(res,200,publicScoreAverage(await activityDb.scoreAverage(date),date))}catch{return json(res,503,{error:'평균 점수를 확인하지 못했어요.'})}
+ }
  if(url.pathname==='/api/score-history'&&['GET','POST'].includes(req.method)){
   let identity;try{identity=await googleAuth.identity(req.headers.cookie)}catch{return json(res,503,{error:'로그인 상태를 확인하지 못했어요.'})}if(!identity)return json(res,401,{error:'로그인이 필요해요.'});
   if(!activityDb)return json(res,503,{error:'점수 기록 저장소에 연결하지 못했어요.'});

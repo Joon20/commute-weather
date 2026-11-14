@@ -42,6 +42,7 @@ export async function openPostgresActivityDb(root,connectionString,{Pool=pg.Pool
    ON CONFLICT(user_id,score_date) DO UPDATE SET total=EXCLUDED.total,weather=EXCLUDED.weather,traffic=EXCLUDED.traffic,world=EXCLUDED.world,updated_at=now()
    WHERE (EXCLUDED.weather IS NOT NULL)::int+(EXCLUDED.traffic IS NOT NULL)::int+(EXCLUDED.world IS NOT NULL)::int >= (score_history.weather IS NOT NULL)::int+(score_history.traffic IS NOT NULL)::int+(score_history.world IS NOT NULL)::int`,[id,date,total,scores.weather??null,scores.traffic??null,scores.world??null])},
   async scoreHistory(identity){const id=await user(identity);if(!id)return [];const {rows}=await pool.query("SELECT to_char(score_date,'YYYY-MM-DD') AS date,total,weather,traffic,world,updated_at FROM score_history WHERE user_id=$1 ORDER BY score_date DESC LIMIT 30",[id]);return rows},
+  async scoreAverage(date){const {rows}=await pool.query('SELECT COUNT(*)::int AS count, AVG(total)::float8 AS average FROM score_history WHERE score_date=$1::date',[date]);return rows[0]},
   close:()=>pool.end()
  };
 }

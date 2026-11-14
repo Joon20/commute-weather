@@ -1,6 +1,7 @@
 import {readWeatherPlace} from './weather-place.js';
 import {profileName as readProfileName} from './profile.js';
 import {weatherPoints,trafficSpeedScore,newsSentimentScore} from './score.js';
+import {scoreComparison} from './score-comparison.js';
 import {weatherBrief,routeBrief,outerwearAdvice} from './briefing.js';
 const data={
  smalltalk:{title:'오늘의 스몰토크',description:'뉴스에서 대화 주제를 찾고 있어요.',body:'잠시 후 다시 확인해 주세요.',cta:{label:'소식 살펴보기',href:'/classic.html#news-section'}},
@@ -17,7 +18,7 @@ let accountName='',signedIn=false,summaryMessage='오늘의 정보를 확인해 
 function renderSummary(){ $('#summary').textContent=accountName?`${accountName}님 안녕하세요, ${summaryMessage}`:summaryMessage }
 function setSummary(message){summaryMessage=message;renderSummary()}
 async function refreshGreeting(){try{const response=await fetch('/api/auth/session',{cache:'no-store'});if(!response.ok)throw Error();const session=await response.json();signedIn=Boolean(session.user);accountName=readProfileName(session.user)}catch{signedIn=false;accountName=''}renderSummary();queueScoreHistory()}
-window.addEventListener('pageshow',refreshGreeting);
+window.addEventListener('pageshow',()=>{refreshGreeting();refreshScoreAverage()});
 $('#date').textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'long'}).format(new Date());
 const shareDialog=$('#share-dialog'),shareImage=$('#share-image'),shareSend=$('#share-send'),shareDownload=$('#share-download'),shareCopy=$('#share-copy'),shareDialogStatus=$('#share-dialog-status');let shareFile=null,shareObjectUrl=null,shareGeneration=0;
 const publicShareUrl=()=>{const host=location.hostname;return /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\])/.test(host)?'':location.origin+'/'};
@@ -32,9 +33,9 @@ $('#share-score').addEventListener('click',async()=>{const button=$('#share-scor
 shareSend.addEventListener('click',async()=>{if(!shareFile)return;const url=publicShareUrl();try{await navigator.share({title:'오늘의 점수',text:shareText(),files:[shareFile],...(url?{url}:{})})}catch(error){if(error?.name!=='AbortError')shareDialogStatus.textContent='공유하지 못했어요. 이미지를 저장해 공유해 주세요.'}});
 shareDownload.addEventListener('click',()=>{if(!shareObjectUrl)return;const a=document.createElement('a');a.href=shareObjectUrl;a.download='오늘의-점수.png';a.click();shareDialogStatus.textContent='이미지 저장을 시작했어요.'});
 shareCopy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(publicShareUrl());shareDialogStatus.textContent='링크를 복사했어요.'}catch{shareDialogStatus.textContent='링크를 복사하지 못했어요. 브라우저 주소를 복사해 주세요.'}});
-const palette=[{at:0,colors:['#485b80','#5882a4','#464a88','#6e82a1']},{at:39,colors:['#53678c','#7498b2','#595897','#8094bd']},{at:40,colors:['#74658e','#a28ab4','#70649c','#c1a5c9']},{at:59,colors:['#967d9d','#c19ab7','#8e71a7','#d3a7bb']},{at:60,colors:['#9e7b89','#d8a18f','#a5799c','#e1a5a2']},{at:79,colors:['#ad8180','#e6a68d','#ad7e9e','#edb4a3']},{at:80,colors:['#b77c6d','#ef9d7c','#c17b82','#f4bc83']},{at:100,colors:['#bd775c','#f3a25e','#db796f','#f3c079']}];
+const palette=[{at:0,colors:['#485b80','#5882a4','#464a88','#6e82a1']},{at:39,colors:['#53678c','#7498b2','#595897','#8094bd']},{at:40,colors:['#74658e','#a28ab4','#70649c','#c1a5c9']},{at:59,colors:['#967d9d','#c19ab7','#8e71a7','#d3a7bb']},{at:60,colors:['#9e7b89','#d8a18f','#a5799c','#e1a5a2']},{at:74,colors:['#ad8180','#e6a68d','#ad7e9e','#edb4a3']},{at:75,colors:['#b77c6d','#ef9d7c','#c17b82','#f4bc83']},{at:100,colors:['#bd775c','#f3a25e','#db796f','#f3c079']}];
 function blend(a,b,t){const hex=x=>parseInt(x,16);const parts=[1,3,5].map(i=>Math.round(hex(a.slice(i,i+2))*(1-t)+hex(b.slice(i,i+2))*t).toString(16).padStart(2,'0'));return '#'+parts.join('')}
-function update(value){const n=Number(value);let upper=palette.findIndex(p=>p.at>=n);if(upper<0)upper=palette.length-1;const hi=palette[upper],lo=palette[Math.max(0,upper-1)];const t=hi.at===lo.at?0:(n-lo.at)/(hi.at-lo.at);['--base','--one','--two','--three'].forEach((key,i)=>document.documentElement.style.setProperty(key,blend(lo.colors[i],hi.colors[i],t)));const mood=n<40?['☁️','오늘은 나를 조금 더 챙겨주세요']:n<60?['😌','천천히 나아가도 괜찮은 하루']:n<80?['☺️','꽤 포근한 하루가 될 거예요']:['🥰','기분 좋은 일들이 기다리는 하루'];$('#overall').textContent=n;$('#hero-emoji').textContent=mood[0];setSummary(mood[1])}
+function update(value){const n=Number(value);let upper=palette.findIndex(p=>p.at>=n);if(upper<0)upper=palette.length-1;const hi=palette[upper],lo=palette[Math.max(0,upper-1)];const t=hi.at===lo.at?0:(n-lo.at)/(hi.at-lo.at);['--base','--one','--two','--three'].forEach((key,i)=>document.documentElement.style.setProperty(key,blend(lo.colors[i],hi.colors[i],t)));const mood=n<40?['☁️','오늘은 나를 조금 더 챙겨주세요']:n<60?['😌','천천히 나아가도 괜찮은 하루']:n<75?['☺️','꽤 포근한 하루가 될 거예요']:['🥰','기분 좋은 일들이 기다리는 하루'];$('#overall').textContent=n;$('#hero-emoji').textContent=mood[0];setSummary(mood[1])}
 const dialog=$('#detail-dialog');let opener,notificationBriefOpen=false;
 function makeRows(rows){return rows.map(([label,value])=>{const row=document.createElement('div');row.className='detail-row';const a=document.createElement('span'),b=document.createElement('span');a.textContent=label;b.textContent=value;row.append(a,b);return row})}
 function renderDetail(item,key){
@@ -53,9 +54,27 @@ $('#close-dialog').addEventListener('click',()=>dialog.close());dialog.addEventL
 // 데일리에서는 실제 응답이 없는 값을 점수나 브리프에 넣지 않습니다.
 const live={weather:null,route:null,news:null,newsSummary:null,newsMood:null,fortune:null,fortuneStatus:null,location:null};
 const liveScores={weather:null,traffic:null,world:null};
-let scoreSaveTimer,lastSavedScore='';
-function queueScoreHistory(){clearTimeout(scoreSaveTimer);if(!signedIn||Object.values(liveScores).filter(Number.isFinite).length<2)return;const scores={...liveScores},signature=JSON.stringify(scores);if(signature===lastSavedScore)return;scoreSaveTimer=setTimeout(async()=>{try{const response=await fetch('/api/score-history',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(scores)});if(response.ok)lastSavedScore=signature}catch{}},600)}
-function renderTotal(){const labels={weather:'날씨',traffic:'교통',world:'세상'},entries=Object.entries(liveScores).filter(([,v])=>Number.isFinite(v));if(entries.length<2){$('#overall').textContent='—';$('#overall').setAttribute('aria-label','종합 점수 확인 중');$('#overall-unit').textContent='';setSummary('오늘의 정보를 확인해 보세요');queueScoreHistory();return}const score=Math.round(entries.reduce((sum,[,v])=>sum+v,0)/entries.length);$('#overall-unit').textContent='점';update(score);$('#overall').setAttribute('aria-label',`종합 ${score}점, ${entries.map(([k])=>labels[k]).join('·')} 점수의 평균`);queueScoreHistory()}
+let scoreSaveTimer,lastSavedScore='',averageState=null,averageRequest=0;
+function renderScoreComparison(){
+ const container=$('#score-comparison'),message=$('#score-comparison-message'),note=$('#score-comparison-note');
+ const values=Object.values(liveScores).filter(Number.isFinite);
+ if(values.length<2||!averageState||averageState.error){container.hidden=true;return}
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ if(averageState.date!==today){averageState=null;container.hidden=true;refreshScoreAverage();return}
+ container.hidden=false;
+ if(!averageState.available){message.textContent='비교할 오늘의 점수가 아직 부족해요';note.textContent='점수를 기록한 사용자가 10명 이상이면 알려드려요';return}
+ const score=Math.round(values.reduce((sum,value)=>sum+value,0)/values.length);
+ message.textContent=scoreComparison(score,averageState.average);
+ note.textContent='오늘 점수를 기록한 로그인 사용자 평균 기준';
+}
+async function refreshScoreAverage(){
+ const request=++averageRequest;
+ try{const response=await fetch('/api/score-average',{cache:'no-store'});if(!response.ok)throw Error();const result=await response.json();if(request!==averageRequest)return;averageState=result;renderScoreComparison()}
+ catch{if(request!==averageRequest)return;averageState={error:true};renderScoreComparison()}
+}
+
+function queueScoreHistory(){clearTimeout(scoreSaveTimer);if(!signedIn||Object.values(liveScores).filter(Number.isFinite).length<2)return;const scores={...liveScores},signature=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())+JSON.stringify(scores);if(signature===lastSavedScore)return;scoreSaveTimer=setTimeout(async()=>{try{const response=await fetch('/api/score-history',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(scores)});if(response.ok){lastSavedScore=signature;refreshScoreAverage()}}catch{}},600)}
+function renderTotal(){const labels={weather:'날씨',traffic:'교통',world:'세상'},entries=Object.entries(liveScores).filter(([,v])=>Number.isFinite(v));if(entries.length<2){$('#overall').textContent='—';$('#overall').setAttribute('aria-label','종합 점수 확인 중');$('#overall-unit').textContent='';setSummary('오늘의 정보를 확인해 보세요');renderScoreComparison();queueScoreHistory();return}const score=Math.round(entries.reduce((sum,[,v])=>sum+v,0)/entries.length);$('#overall-unit').textContent='점';update(score);$('#overall').setAttribute('aria-label',`종합 ${score}점, ${entries.map(([k])=>labels[k]).join('·')} 점수의 평균`);renderScoreComparison();queueScoreHistory()}
 const weatherTile=document.querySelector('[data-detail="weather"]');
 const routeTile=document.querySelector('[data-detail="traffic"]');
 const timeText=value=>Number.isFinite(Date.parse(value))?new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Seoul'}).format(new Date(value)):'시각 미제공';
