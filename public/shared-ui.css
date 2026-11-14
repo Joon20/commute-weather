@@ -309,3 +309,5 @@ body[data-view="traffic"] .intro h2{margin:0;font-size:19px;line-height:1.4;font
 .tiles .traffic .bar-fill{background:linear-gradient(135deg,#f9fdff 0%,#e6f2fa 58%,#cde1ef 100%)}
 .tiles .score-fortune .bar-fill{background:linear-gradient(165deg,#fdfaff 0%,#f2eaf8 58%,#e3d5ef 100%)}
 .tiles .score-world .bar-fill{background:linear-gradient(165deg,#fafffc 0%,#e9f5ed 58%,#cee4d9 100%)}
+
+.calendar-download{display:block;margin:9px auto 0;padding:6px 10px;border:0;background:transparent;color:#a85b2c;font-family:inherit;font-size:12px;font-weight:500;line-height:1.5;cursor:pointer}.calendar-help{margin-top:12px;color:#726b66;font-size:12px;line-height:1.65}.calendar-help summary{cursor:pointer;color:#a85b2c;list-style-position:inside}.calendar-help p{margin:10px 0 0}.calendar-help strong{display:block;color:#554e49;font-weight:600}

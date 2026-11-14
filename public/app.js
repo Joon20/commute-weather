@@ -168,22 +168,30 @@ document.querySelector('.notification-login').onclick=()=>showLogin('캘린더 �
 const calendarStart=$('calendar-start'),calendarEnd=$('calendar-end'),calendarStatus=$('calendar-status');
 calendarStart.min=koreaToday();calendarStart.value=koreaToday();calendarEnd.min=calendarStart.value;calendarEnd.value=defaultCalendarEnd();
 calendarStart.addEventListener('change',()=>{calendarEnd.min=calendarStart.value;if(calendarEnd.value<calendarStart.value)calendarEnd.value=calendarStart.value});
+function downloadCalendarFile(file,firstDate){
+ const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=file.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ calendarStatus.textContent=`${firstDate}부터 시작하는 일정 파일을 준비했어요. 파일을 열어 캘린더에 추가해 주세요.`;
+}
+function prepareCalendarFile(){
+ const hour=Number(document.querySelector('input[name="calendar-hour"]:checked')?.value);
+ const uid=(crypto.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`)+'@oneul-score';
+ const {content,firstDate}=createBriefingCalendar({startDate:calendarStart.value,endDate:calendarEnd.value,hour,uid,url:location.origin+'/?briefing=1'});
+ return {file:new File([content],'오늘의-브리프.ics',{type:'text/calendar;charset=utf-8'}),firstDate};
+}
+function calendarError(error){calendarStatus.textContent=error instanceof Error && /날짜|종료일|평일|오전 7시/.test(error.message)?error.message:'일정을 준비하지 못했어요. 다시 시도해 주세요.'}
+$('calendar-download').addEventListener('click',()=>{
+ if(!notificationAccount||!$('calendar-brief-form').reportValidity())return;
+ try{const {file,firstDate}=prepareCalendarFile();downloadCalendarFile(file,firstDate)}catch(error){calendarError(error)}
+});
 $('calendar-brief-form').addEventListener('submit',async event=>{
  event.preventDefault();if(!notificationAccount)return;
  try{
-  const hour=Number(document.querySelector('input[name="calendar-hour"]:checked')?.value);
-  const uid=(crypto.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`)+'@oneul-score';
-  const {content,firstDate}=createBriefingCalendar({startDate:calendarStart.value,endDate:calendarEnd.value,hour,uid,url:location.origin+'/?briefing=1'});
-  const file=new File([content],'오늘의-브리프.ics',{type:'text/calendar;charset=utf-8'});
-  let shared=false;
+  const {file,firstDate}=prepareCalendarFile();
   if(navigator.share&&navigator.canShare?.({files:[file]})){
-   try{await navigator.share({files:[file],title:'오늘의 브리프'});shared=true;calendarStatus.textContent=`${firstDate}부터 시작하는 일정 파일을 공유했어요. 캘린더에서 일정과 알림을 확인해 주세요.`}catch(error){if(error?.name==='AbortError')return}
+   try{await navigator.share({files:[file],title:'오늘의 브리프'});calendarStatus.textContent=`${firstDate}부터 시작하는 일정 파일을 공유했어요. 캘린더에서 일정과 알림을 확인해 주세요.`;return}catch(error){if(error?.name==='AbortError')return}
   }
-  if(!shared){
-   const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=file.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   calendarStatus.textContent=`${firstDate}부터 시작하는 일정 파일을 준비했어요. 다운로드한 파일을 열어 캘린더에 추가해 주세요.`;
-  }
- }catch(error){calendarStatus.textContent=error instanceof Error && /날짜|종료일|평일|오전 7시/.test(error.message)?error.message:'일정을 준비하지 못했어요. 다시 시도해 주세요.'}
+  downloadCalendarFile(file,firstDate);
+ }catch(error){calendarError(error)}
 });
 let historyLoadId=0;
 function renderScoreHistory(list,items){
