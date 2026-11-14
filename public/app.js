@@ -158,8 +158,30 @@ loginDialog.querySelector('button').onclick=()=>loginDialog.close();loginDialog.
 function showLogin(message){loginDialog.querySelector('p').textContent=message;if(!loginDialog.open)loginDialog.showModal()}
 const restrictedPanels=[document.querySelector('#score-history-panel'),document.querySelector('#fortune-profile-form')?.closest('article')].filter(Boolean);
 for(const panel of restrictedPanels){const heading=panel.querySelector('h2')?.textContent||'이 기능';const locked=document.createElement('div');locked.className='account-lock';const copy=document.createElement('div');copy.className='account-lock-copy';const title=document.createElement('h2');title.textContent=heading;const description=document.createElement('p');description.textContent=panel.id==='score-history-panel'?'날짜별 종합 점수와 날씨·교통·세상 점수를 모아봐요.':'생년월일과 성향을 입력해 나에게 맞는 운세를 살펴봐요.';copy.append(title,description);const button=document.createElement('button');button.type='button';button.className='button quiet';button.textContent='로그인하기';button.onclick=()=>showLogin(`${heading} 기능은 로그인 후 이용할 수 있어요.`);locked.append(copy,button);panel.prepend(locked);panel.classList.add('account-restricted')}
-function renderAccountLocks(){for(const panel of restrictedPanels)panel.classList.toggle('account-restricted',!accountUser);$('profile-panel').hidden=!accountUser}
+function renderAccountLocks(){for(const panel of restrictedPanels)panel.classList.toggle('account-restricted',!accountUser);$('profile-panel').hidden=!accountUser;renderNotificationAccount(accountUser)}
 async function refreshAccount(){const description=$('account-description'),login=$('google-login'),logout=$('google-logout');try{const response=await fetch('/api/auth/session',{cache:'no-store'});if(!response.ok)throw Error();const session=await response.json();accountUser=session.user;login.hidden=!session.configured||Boolean(session.user);logout.hidden=!session.user;$('account-delete').hidden=!session.user;description.textContent=session.user?`${session.user.name}님으로 로그인했어요.`:session.configured?'Google 계정으로 간편하게 로그인하세요.':'Google 로그인 연결을 준비하고 있어요.'}catch{accountUser=null;description.textContent='로그인 상태를 확인하지 못했어요.';login.hidden=true;logout.hidden=true;$('account-delete').hidden=true}renderAccountLocks();syncProfile();renderDailyFortune();loadScoreHistory()}
+// 정기 발송은 연결하지 않고, 이 기기의 권한과 표시만 먼저 확인합니다.
+const notificationTime=$('notification-time'),notificationDays=$('notification-days'),notificationStatus=$('notification-status');
+const canNotify=()=>window.isSecureContext&&'serviceWorker' in navigator&&'Notification' in window;
+let notificationAccount=null;
+function renderNotificationAccount(user){
+ notificationAccount=user;$('notification-guest').hidden=Boolean(user);$('notification-controls').hidden=!user;
+ if(!user)return;
+ try{const saved=JSON.parse(localStorage.getItem('daily-notification-preference-'+user.profileKey)||'null');notificationTime.value=saved?.time||'07:30';notificationDays.value=['weekdays','everyday'].includes(saved?.days)?saved.days:'weekdays'}catch{notificationTime.value='07:30';notificationDays.value='weekdays'}
+ updateNotificationState();
+}
+function updateNotificationState(message=''){
+ const available=canNotify(),permission=available?Notification.permission:'unsupported';
+ $('notification-permission').hidden=permission==='granted';$('notification-test').hidden=permission!=='granted';
+ $('notification-permission').disabled=!available||permission==='denied';
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ notificationStatus.textContent=message||(ios&&!standalone?'아이폰에서는 공유 메뉴에서 홈 화면에 추가한 뒤, 홈 화면에서 열어 주세요.':!available?'이 브라우저에서는 알림을 사용할 수 없어요.':permission==='denied'?'기기의 알림 설정에서 오늘의 점수 알림을 허용해 주세요.':permission==='granted'?'이 기기에서 테스트 알림을 보낼 수 있어요.':'알림 허용 후 이 기기에서 테스트할 수 있어요.');
+}
+document.querySelector('.notification-login').onclick=()=>showLogin('아침 브리프 알림은 로그인 후 이용할 수 있어요.');
+$('notification-form').addEventListener('submit',event=>{event.preventDefault();if(!notificationAccount)return;try{localStorage.setItem('daily-notification-preference-'+notificationAccount.profileKey,JSON.stringify({time:notificationTime.value,days:notificationDays.value}));updateNotificationState('희망 시간을 이 기기에 저장했어요. 정기 발송은 아직 준비 중이에요.')}catch{updateNotificationState('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.')}});
+$('notification-permission').addEventListener('click',async()=>{if(!notificationAccount||!canNotify())return;try{const permission=await Notification.requestPermission();if(permission==='granted'){await navigator.serviceWorker.register('/notification-sw.js');updateNotificationState('알림을 허용했어요. 테스트 알림을 보내 확인해 보세요.')}else updateNotificationState(permission==='denied'?'알림이 차단되어 있어요. 기기의 알림 설정을 확인해 주세요.':'알림 권한이 허용되지 않았어요.')}catch{updateNotificationState('알림을 준비하지 못했어요. 잠시 후 다시 시도해 주세요.')}});
+$('notification-test').addEventListener('click',async()=>{if(!notificationAccount||!canNotify()||Notification.permission!=='granted')return;try{await navigator.serviceWorker.register('/notification-sw.js');const registration=await navigator.serviceWorker.ready;await registration.showNotification('오늘의 점수',{body:'테스트 알림이에요. 눌러서 오늘의 브리프를 확인해 보세요.',tag:'daily-brief-test',icon:'/icon-192.png',data:{url:'/?briefing=1'}});updateNotificationState('테스트 알림을 보냈어요. 보이지 않으면 기기 알림 설정을 확인해 주세요.')}catch{updateNotificationState('테스트 알림을 표시하지 못했어요. 기기 알림 설정을 확인해 주세요.')}});
 let historyLoadId=0;
 function renderScoreHistory(list,items){
  const days=sevenScoreDays(items),chart=document.createElement('ul');chart.className='score-history-chart';chart.setAttribute('aria-label','최근 7일의 종합 점수');

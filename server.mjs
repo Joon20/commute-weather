@@ -37,7 +37,7 @@ if(activityDb){await purgeExpiredActivity();setInterval(purgeExpiredActivity,60*
 const googleAuth=createGoogleAuth({clientId:config.GOOGLE_CLIENT_ID,clientSecret:config.GOOGLE_CLIENT_SECRET,redirectUri:config.GOOGLE_REDIRECT_URI,sessionStore:activityDb?.sessionStore});
 async function recordActivity(req,type,...args){if(!activityDb)return false;try{const identity=await googleAuth.identity(req.headers.cookie);if(!identity)return false;await activityDb[type](identity,...args);return true}catch{console.error('활동 기록 저장에 실패했습니다.');return false}}
 const guestFortuneUses=new Map();
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml'};
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 const json=(res,status,data)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(data))};
 async function readBody(req){let raw='';for await(const c of req){raw+=c;if(raw.length>12000)throw Error('BODY_TOO_LARGE')}return JSON.parse(raw||'{}')}
 createServer(async(req,res)=>{
