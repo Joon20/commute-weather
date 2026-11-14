@@ -26,12 +26,15 @@ export async function openLocalActivityDb(root){
  };
  function user(identity){if(!identity?.sub)return null;let row=find.get(identity.sub);if(!row){upsert.run(identity.sub,identity.name||null);row=find.get(identity.sub)}return row.id}
  return {
+  purgeExpiredActivity(){for(const table of ['news_search_logs','briefing_logs','smalltalk_logs','route_search_logs'])db.prepare(`DELETE FROM ${table} WHERE created_at < datetime('now', '-30 days')`).run()},
+  deleteAccount(identity){if(identity?.sub)db.prepare("DELETE FROM app_users WHERE provider='google' AND provider_subject=?").run(identity.sub)},
   login(identity){if(identity?.sub)upsert.run(identity.sub,identity.name||null)},
   news(identity,query,result){const id=user(identity);if(id)statements.news.run(id,query,JSON.stringify(result))},
   briefing(identity,result){const id=user(identity);if(id)statements.briefing.run(id,JSON.stringify(result))},
   smalltalk(identity,result){const id=user(identity);if(id)statements.smalltalk.run(id,JSON.stringify(result))},
   route(identity,provider,coords,departure,result){const id=user(identity);if(id)statements.route.run(id,provider,...coords,departure,JSON.stringify(result))},
   saveScore(identity,date,total,scores){const id=user(identity);if(id)statements.saveScore.run(id,date,total,scores.weather??null,scores.traffic??null,scores.world??null)},
-  scoreHistory(identity){const id=user(identity);return id?statements.scoreHistory.all(id):[]}
+  scoreHistory(identity){const id=user(identity);return id?statements.scoreHistory.all(id):[]},
+  close(){db.close()}
  };
 }

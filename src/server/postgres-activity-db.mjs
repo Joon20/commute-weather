@@ -19,6 +19,20 @@ export async function openPostgresActivityDb(root,connectionString,{Pool=pg.Pool
  };
  return {
   sessionStore,
+  async purgeExpiredActivity(){
+   for(const table of ['news_search_logs','briefing_logs','smalltalk_logs','route_search_logs'])
+    await pool.query(`DELETE FROM ${table} WHERE created_at < now() - interval '30 days'`);
+  },
+  async deleteAccount(identity){
+   if(!identity?.sub)return;
+   const connection=await pool.connect();
+   try{
+    await connection.query('BEGIN');
+    await connection.query('DELETE FROM login_sessions WHERE provider_subject=$1',[identity.sub]);
+    await connection.query("DELETE FROM app_users WHERE provider='google' AND provider_subject=$1",[identity.sub]);
+    await connection.query('COMMIT');
+   }catch(error){try{await connection.query('ROLLBACK')}catch{}throw error}finally{connection.release()}
+  },
   async login(identity){if(!identity?.sub)return;await pool.query("INSERT INTO app_users(provider,provider_subject,display_name) VALUES('google',$1,$2) ON CONFLICT(provider,provider_subject) DO UPDATE SET display_name=EXCLUDED.display_name,last_login_at=now()",[identity.sub,identity.name||null])},
   async news(identity,query,result){const id=await user(identity);if(id)await pool.query('INSERT INTO news_search_logs(user_id,query,results_json) VALUES($1,$2,$3)',[id,query,JSON.stringify(result)])},
   async briefing(identity,result){const id=await user(identity);if(id)await pool.query('INSERT INTO briefing_logs(user_id,content_json) VALUES($1,$2)',[id,JSON.stringify(result)])},

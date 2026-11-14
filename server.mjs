@@ -32,6 +32,8 @@ const betaLimit=createBetaLimits();
 let activityDb=null;
 if(config.DATABASE_URL){try{activityDb=await openPostgresActivityDb(root,config.DATABASE_URL)}catch{console.error('운영 활동 기록 DB를 열지 못했습니다.')}}
 else if(!externalHost){try{activityDb=await openLocalActivityDb(root)}catch{console.error('로컬 활동 기록 DB를 열지 못했습니다. Node.js 22.5 이상과 파일 권한을 확인하세요.')}}
+async function purgeExpiredActivity(){try{await activityDb?.purgeExpiredActivity()}catch{console.error('오래된 활동 기록 정리에 실패했습니다.')}}
+if(activityDb){await purgeExpiredActivity();setInterval(purgeExpiredActivity,60*60*1000).unref()}
 const googleAuth=createGoogleAuth({clientId:config.GOOGLE_CLIENT_ID,clientSecret:config.GOOGLE_CLIENT_SECRET,redirectUri:config.GOOGLE_REDIRECT_URI,sessionStore:activityDb?.sessionStore});
 async function recordActivity(req,type,...args){if(!activityDb)return false;try{const identity=await googleAuth.identity(req.headers.cookie);if(!identity)return false;await activityDb[type](identity,...args);return true}catch{console.error('활동 기록 저장에 실패했습니다.');return false}}
 const guestFortuneUses=new Map();
@@ -67,6 +69,10 @@ createServer(async(req,res)=>{
  }
  if(req.method==='POST'&&url.pathname==='/api/auth/logout'){
   const origin=req.headers.origin;let expected;try{expected=new URL(config.GOOGLE_REDIRECT_URI).origin}catch{}if(!origin||origin!==expected)return json(res,403,{error:'요청 출처를 확인해 주세요.'});try{res.setHeader('set-cookie',await googleAuth.logout(req.headers.cookie));return json(res,200,{ok:true})}catch{return json(res,503,{error:'로그아웃하지 못했어요.'})}
+ }
+ if(req.method==='POST'&&url.pathname==='/api/account/delete'){
+  const origin=req.headers.origin;let expected;try{expected=new URL(config.GOOGLE_REDIRECT_URI).origin}catch{}if(!origin||origin!==expected)return json(res,403,{error:'요청 출처를 확인해 주세요.'});
+  try{const identity=await googleAuth.identity(req.headers.cookie);if(!identity)return json(res,401,{error:'로그인이 필요해요.'});if(!activityDb)return json(res,503,{error:'기록 저장소에 연결하지 못했어요.'});await activityDb.deleteAccount(identity);googleAuth.forgetUser(identity.sub);res.setHeader('set-cookie',googleAuth.clearSession());return json(res,200,{ok:true})}catch{return json(res,503,{error:'계정을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.'})}
  }
  if(req.method==='POST'&&url.pathname==='/api/smalltalk'){
   try{const body=await readBody(req);const headlines=body?.headlines;if(!Array.isArray(headlines)||!headlines.length||headlines.length>50||headlines.some(x=>typeof x!=='string'||!x.trim()||x.length>300))return json(res,400,{error:'뉴스 제목을 확인해 주세요.'});const result={topic:await composeSmalltalk({apiKey:config.GEMINI_API_KEY,headlines})};await recordActivity(req,'smalltalk',result);return json(res,200,result);}catch{return json(res,502,{error:'스몰토크 주제를 만들지 못했어요.'})}
