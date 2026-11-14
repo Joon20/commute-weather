@@ -1,3 +1,4 @@
+import {readWeatherPlace} from './weather-place.js';
 import {profileName as readProfileName} from './profile.js';
 import {weatherPoints,trafficSpeedScore,newsSentimentScore} from './score.js';
 import {weatherBrief,routeBrief,outerwearAdvice} from './briefing.js';
@@ -67,7 +68,7 @@ async function loadRoute(){const origin=stored('weather-origin'),destination=sto
 async function locate(){if(!navigator.geolocation){resetWeather('위치 확인을 지원하지 않아요');return}$('#location-label').textContent='위치 확인 중';navigator.geolocation.getCurrentPosition(async p=>{const {latitude:lat,longitude:lon}=p.coords;if(lat<33||lat>39.8||lon<124||lon>132){$('#location-label').textContent='위치 확인';resetWeather('한국 내 위치가 필요해요');return}live.location={lat,lon};$('#location-label').textContent='현재 위치';await loadWeather(lat,lon)},()=>{$('#location-label').textContent='현재 위치 확인';resetWeather('위치 권한을 확인해 주세요')},{timeout:12000,maximumAge:300000})}
 $('#locate').addEventListener('click',locate);
 resetWeather('위치를 확인해 주세요');resetRoute('출발지·목적지 설정 필요');briefing();loadRoute();
-if(navigator.permissions?.query)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')locate()}).catch(()=>{});
+const savedWeatherPlace=readWeatherPlace(localStorage);if(savedWeatherPlace){live.location={lat:savedWeatherPlace.lat,lon:savedWeatherPlace.lon};$('#location-label').textContent=savedWeatherPlace.name;loadWeather(savedWeatherPlace.lat,savedWeatherPlace.lon)}else if(navigator.permissions?.query)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')locate()}).catch(()=>{});
 const worldTile=document.querySelector('[data-detail="world"]');
 function worldPending(message){liveScores.world=null;renderTotal();setTile(worldTile,null,message);data.world={title:'🌏 세상 점수',description:message,rows:[['안내','뉴스 제목을 가져오면 표현을 분석해요.']]}}
 async function updateSmalltalk(items){

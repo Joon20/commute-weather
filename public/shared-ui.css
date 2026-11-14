@@ -261,3 +261,5 @@ body :is(.shell,.page,.bottom-nav,.app-nav,dialog) :is(button,a,summary):focus-v
 
 .shell .places-panel .my-section-heading{margin-bottom:6px}
 .shell .places-panel .my-section-heading h2{margin:0;font-size:16px;line-height:1.45;font-weight:500}
+
+.weather-location-controls{margin:0 0 18px}.weather-location-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:#625750;font-size:13px}.weather-location-current{border:0;padding:4px 0;background:transparent;color:#d65a15;font:inherit;cursor:pointer}.weather-location-controls .search-results:not(:empty){margin-top:8px}
