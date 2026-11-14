@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import {validBetaAuthorization,createBetaLimits} from './src/server/beta-access.mjs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -15,11 +16,19 @@ let localEnv='';
 try{localEnv=await readFile(join(root,'.env.local'),'utf8')}catch(error){if(error.code!=='ENOENT')throw error}
 const localConfig=Object.fromEntries(localEnv.split(/\r?\n/).filter(s=>s&&!s.startsWith('#')&&s.includes('=')).map(s=>{const i=s.indexOf('=');return[s.slice(0,i),s.slice(i+1)]}));
 const config={...localConfig,...process.env};
+const host=config.HOST||'127.0.0.1';
+const betaPassword=config.BETA_PASSWORD||'';
+if(host!=='127.0.0.1'&&host!=='localhost'&&betaPassword.length<16)throw Error('외부 접속 시 BETA_PASSWORD를 16자 이상으로 설정해야 합니다.');
+const betaLimit=createBetaLimits();
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml'};
 const json=(res,status,data)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(data))};
 async function readBody(req){let raw='';for await(const c of req){raw+=c;if(raw.length>12000)throw Error('BODY_TOO_LARGE')}return JSON.parse(raw||'{}')}
 createServer(async(req,res)=>{
  const url=new URL(req.url,'http://localhost');
+ if(betaPassword&&!validBetaAuthorization(req.headers.authorization,betaPassword)){if(!betaLimit('auth',100,60000)){res.writeHead(429,{'content-type':'text/plain; charset=utf-8','retry-after':'60'});return res.end('잠시 후 다시 시도해 주세요.')}res.writeHead(401,{'www-authenticate':'Basic realm="Private beta", charset="UTF-8"','cache-control':'no-store'});return res.end('Beta access required')}
+ if(betaPassword&&req.method==='POST'){const origin=req.headers.origin;if(origin){let parsed;try{parsed=new URL(origin)}catch{return json(res,403,{error:'허용되지 않은 요청입니다.'})}if(parsed.host!==req.headers.host)return json(res,403,{error:'허용되지 않은 요청입니다.'})}}
+ if(betaPassword&&url.pathname.startsWith('/api/')){const chat=['/api/chat','/api/route-chat','/api/fortune-chat'].includes(url.pathname);if(!betaLimit(chat?'chat':'api',chat?120:3000,3600000))return json(res,429,{error:'베타 사용 한도에 도달했어요. 잠시 후 다시 시도해 주세요.'})}
+
  if(req.method==='POST'&&url.pathname==='/api/fortune-chat'){
   try{const b=await readBody(req);if(typeof b.message!=='string'||!b.message.trim()||b.message.length>1000||!b.profile||typeof b.profile!=='object'||Array.isArray(b.profile))return json(res,400,{error:'프로필과 질문을 확인해 주세요.'});
    const profile={};for(const key of ['name','birth','calendar','time','place','gender','mbti','traits']){const value=b.profile[key];if(typeof value==='string')profile[key]=value.slice(0,key==='traits'?500:100)}
@@ -87,4 +96,4 @@ createServer(async(req,res)=>{
  const path=url.pathname==='/'?'/index.html':url.pathname;
  if(path.includes('..'))return json(res,404,{error:'페이지를 찾을 수 없습니다.'});
  try{const body=await readFile(join(root,'public',path));res.writeHead(200,{'content-type':mime[path.slice(path.lastIndexOf('.'))]||'application/octet-stream','x-content-type-options':'nosniff'});res.end(body)}catch{res.writeHead(404);res.end('Not found')}
-}).listen(Number(config.PORT||3000),config.HOST||'127.0.0.1',()=>console.log(`Weather dashboard listening on ${config.HOST||'127.0.0.1'}:${config.PORT||3000}`));
+}).listen(Number(config.PORT||3000),host,()=>console.log(`Weather dashboard listening on ${host}:${config.PORT||3000}`));
