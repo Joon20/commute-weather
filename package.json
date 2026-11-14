@@ -13,6 +13,7 @@
   "dependencies": {
     "google-auth-library": "^11.3.4",
     "html2canvas": "^1.4.1",
-    "manseryeok": "^2.0.0"
+    "manseryeok": "^2.0.0",
+    "pg": "^8.23.1"
   }
 }
