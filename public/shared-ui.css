@@ -27,10 +27,10 @@ html{scrollbar-gutter:stable}body{min-height:100dvh}
 .tiles .tile-bar,.letter-button,.shell .panel,.shell .forecast,.shell .forecast-day,.shell .my-panel,.shell .route-panel,.shell .places-panel,.shell .fortune-panel,.shell .daily-tile,.shell .daily-fortune,.shell .commute-disclosure>summary,.detail-content,.provider,.headline-link,.headline-empty{border-radius:var(--card-radius)}
 .shell .panel,.shell .forecast,.shell .daily-tile,.shell .daily-fortune{background:#f8f6f5f2;border-color:#ffffff66}
 .tiles .tile-bar{background:#39333f99}
-.tiles .score-weather .bar-fill{background:linear-gradient(160deg,#f3efeb,#e8e1dc)}
-.tiles .traffic .bar-fill{background:linear-gradient(160deg,#eef1f3,#dfe6ea)}
-.tiles .score-fortune .bar-fill{background:linear-gradient(160deg,#f2eff3,#e6dfe8)}
-.tiles .score-world .bar-fill{background:linear-gradient(160deg,#eff3f1,#dfe9e4)}
+.tiles .score-weather .bar-fill{background:linear-gradient(160deg,#fae2d4,#f0cdbb)}
+.tiles .traffic .bar-fill{background:linear-gradient(160deg,#e0effa,#cde1ef)}
+.tiles .score-fortune .bar-fill{background:linear-gradient(160deg,#f0e7f6,#e3d5ef)}
+.tiles .score-world .bar-fill{background:linear-gradient(160deg,#e2f1e9,#cee4d9)}
 #weather-section .forecast-state-clear{background:linear-gradient(135deg,#806b64,#aa8d7d)}
 #weather-section .forecast-state-cloudy{background:linear-gradient(135deg,#625f70,#8a8190)}
 #weather-section .forecast-state-rain{background:linear-gradient(135deg,#4d6375,#798b98)}
@@ -263,3 +263,37 @@ body :is(.shell,.page,.bottom-nav,.app-nav,dialog) :is(button,a,summary):focus-v
 .shell .places-panel .my-section-heading h2{margin:0;font-size:16px;line-height:1.45;font-weight:500}
 
 .weather-location-controls{margin:0 0 18px}.weather-location-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:#625750;font-size:13px}.weather-location-current{border:0;padding:4px 0;background:transparent;color:#d65a15;font:inherit;cursor:pointer}.weather-location-controls .search-results:not(:empty){margin-top:8px}
+
+/* My: compact controls and a readable seven-day history on small screens. */
+.account-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+body[data-view="my"] .fortune-fields{gap:14px 12px}
+body[data-view="my"] .fortune-fields label{min-width:0;gap:6px}
+body[data-view="my"] .fortune-fields input,
+body[data-view="my"] .fortune-fields select{box-sizing:border-box;display:block;width:100%;min-width:0;height:46px;min-height:46px;margin:0;padding:0 12px;border-radius:10px;font-size:16px;line-height:1.25}
+body[data-view="my"] .fortune-fields select{padding-right:36px!important;background-position:right 12px center!important;background-size:16px 16px!important}
+body[data-view="my"] .fortune-fields input[type="date"],
+body[data-view="my"] .fortune-fields input[type="time"]{-webkit-appearance:none;appearance:none}
+body[data-view="my"] .fortune-fields input::-webkit-date-and-time-value{text-align:left;min-height:1.25em}
+body[data-view="my"] .fortune-fields textarea{font-size:16px}
+.shell .place-chip[aria-pressed="true"],
+.shell .place-chip[aria-pressed="true"]:hover{background:#c94c08;border-color:#c94c08;color:#fff}
+.my-privacy-footer{margin:18px 0 0;text-align:center;font-size:12px;line-height:1.5}
+.my-privacy-footer a{color:#8b7770;text-underline-offset:3px}
+.score-history-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;list-style:none;margin:18px 0 0;padding:0}
+.score-history-day{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:#897e77}
+.score-history-value{font-size:12px;line-height:1.2;color:#66554b;font-variant-numeric:tabular-nums}
+.score-history-track{position:relative;display:block;overflow:hidden;width:min(100%,30px);height:102px;border-radius:999px;background:#f5efeb}
+.score-history-fill{position:absolute;inset:auto 0 0;display:block;height:0;border-radius:999px;background:linear-gradient(180deg,#ffc599,#ee9866)}
+.score-history-day.is-today .score-history-fill{background:linear-gradient(180deg,#f6ad78,#e77331)}
+.score-history-day .score-history-date{font-size:10px;line-height:1.1;white-space:nowrap;color:#756b64;font-variant-numeric:tabular-nums}
+.score-history-weekday{font-size:10px;line-height:1.15;color:#a1968e}
+.score-history-day.is-today .score-history-weekday{color:#c45923}
+.score-history-empty{margin:14px 0 0;color:#8b817a;font-size:12px;line-height:1.5;text-align:center;word-break:keep-all}
+
+.share-login-dialog{width:min(90vw,340px);padding:22px;background:#fff;color:#302a26;border-radius:18px;box-shadow:0 16px 48px #3d282229}.share-login-dialog::backdrop{background:#29221fb3;backdrop-filter:blur(3px)}.share-login-symbol{display:grid;place-items:center;width:36px;height:36px;margin-bottom:14px;border-radius:12px;background:#fff1e7;color:#d6601c}.share-login-symbol svg{width:19px;height:19px}.share-login-dialog h2{margin:0;font-size:18px;font-weight:600;line-height:1.4;letter-spacing:-.03em}.share-login-dialog p{margin:8px 0 20px;color:#766b64;font-size:13px;line-height:1.6;word-break:keep-all}.share-login-dialog .share-login-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.share-login-dialog .google-login{min-height:40px;padding:8px 12px;font-size:13px;white-space:nowrap}.share-login-dialog .google-mark{font-size:16px}.share-login-dialog .share-login-actions button{min-height:40px;margin:0;padding:8px 12px;border:0;border-radius:10px;background:#fff3ec;color:#a15128;font-family:inherit;font-size:13px;line-height:1.4;font-weight:400;cursor:pointer}.share-login-dialog .share-login-actions a[hidden]{display:none}
+dialog.share-login-dialog[open]{position:fixed;inset:0;display:block;width:min(90vw,340px);max-width:calc(100vw - 32px);height:fit-content;max-height:calc(100dvh - 40px);margin:auto;overflow:auto;padding:22px;background:#fff;color:#302a26;border-radius:18px}
+.share-login-dialog .google-login{gap:6px;padding-inline:8px;font-size:12px}.share-login-dialog .share-login-actions button{padding-inline:8px;font-size:12px;white-space:nowrap}
+.weather-morning-status{margin:0 0 16px;padding:13px 15px;border-radius:12px;background:#fff3e9;color:#583c2d}.weather-morning-status[hidden]{display:none}.weather-morning-status span{display:block;color:#ba5d2c;font-size:11px;line-height:1.3}.weather-morning-status p{margin:5px 0 0;font-size:13px;line-height:1.4;letter-spacing:-.035em;white-space:nowrap}@media(max-width:350px){.weather-morning-status p{font-size:12px;letter-spacing:-.05em}}
+body[data-view="traffic"] .intro h2{margin:0;font-size:19px;line-height:1.4;font-weight:500;letter-spacing:-.035em}
+
+.google-login img.google-mark{display:block;flex:none;width:18px;height:18px}.share-login-dialog img.google-mark{width:16px;height:16px}
