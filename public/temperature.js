@@ -63,7 +63,7 @@ function renderScoreComparison(){
  if(averageState.error){message.textContent='오늘의 평균을 불러오지 못했어요';note.textContent='잠시 후 다시 확인해 주세요';return}
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  if(averageState.date!==today){averageState=null;message.textContent='오늘의 평균 점수를 확인하고 있어요';note.textContent='';refreshScoreAverage();return}
- if(!averageState.available){message.textContent='예시 · 사용자 50%보다 20% 높아요';note.textContent=averageState.local?'로컬 화면 미리보기용 예시예요':'실제 비교는 오늘 점수를 기록한 사용자가 10명 이상일 때 제공돼요';return}
+ if(!averageState.available){message.textContent=averageState.local?'사용자 50%보다 20% 높아요':'예시 · 사용자 50%보다 20% 높아요';note.textContent=averageState.local?'':'실제 비교는 오늘 점수를 기록한 사용자가 10명 이상일 때 제공돼요';return}
  if(values.length<2){message.textContent='내 점수를 확인하면 평균과 비교해 드려요';note.textContent='오늘 점수를 기록한 로그인 사용자 평균 기준';return}
  const score=Math.round(values.reduce((sum,value)=>sum+value,0)/values.length);
  message.textContent=scoreComparison(score,averageState.average);
