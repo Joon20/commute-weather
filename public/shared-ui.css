@@ -340,3 +340,7 @@ body[data-view="traffic"] .shell .route-option strong{color:#342d2a}
 @media(prefers-reduced-motion:reduce){.sunshine::before,.sunshine::after{animation:none}}
 
 .score-comparison small:empty{display:none}
+
+.fortune-import{margin-top:14px;min-height:36px!important;padding:7px 10px!important;font-size:12px!important}
+
+.fortune-import[hidden]{display:none}
