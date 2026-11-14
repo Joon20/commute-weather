@@ -173,7 +173,7 @@ $('calendar-brief-form').addEventListener('submit',async event=>{
  try{
   const hour=Number(document.querySelector('input[name="calendar-hour"]:checked')?.value);
   const uid=(crypto.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`)+'@oneul-score';
-  const {content,firstDate}=createBriefingCalendar({startDate:calendarStart.value,endDate:calendarEnd.value,hour,uid});
+  const {content,firstDate}=createBriefingCalendar({startDate:calendarStart.value,endDate:calendarEnd.value,hour,uid,url:location.origin+'/?briefing=1'});
   const file=new File([content],'오늘의-브리프.ics',{type:'text/calendar;charset=utf-8'});
   let shared=false;
   if(navigator.share&&navigator.canShare?.({files:[file]})){
