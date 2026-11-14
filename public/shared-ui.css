@@ -1,0 +1,263 @@
+/* 데일리와 상세 화면에서 공유하는 내비게이션과 콘텐츠 그리드 */
+:root{--content-width:430px;--content-gutter:10px;--nav-height:68px}
+.page{max-width:var(--content-width);padding-left:var(--content-gutter);padding-right:var(--content-gutter)}
+.shell{width:min(calc(var(--content-width) - 2 * var(--content-gutter)),calc(100% - 2 * var(--content-gutter)));margin-inline:auto;padding-bottom:calc(var(--nav-height) + 42px + env(safe-area-inset-bottom))}
+.app-nav,.bottom-nav{position:fixed;z-index:20;left:50%;right:auto;bottom:0;transform:translateX(-50%);width:min(var(--content-width),100%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border:1px solid #ffffff20;border-bottom:0;border-radius:22px 22px 0 0;background:#342a38eb;box-shadow:none;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-sizing:border-box}
+.app-nav a,.bottom-nav a{min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0;padding:0;border-radius:14px;background:transparent;color:#ffffffad;text-decoration:none;font:600 10px/1.2 'Noto Sans KR',sans-serif;letter-spacing:0}
+.app-nav a svg,.bottom-nav a svg{display:block;width:20px;height:20px;flex:none;stroke:currentColor}
+.app-nav a span,.bottom-nav a span{font:inherit;line-height:1.2}
+.app-nav a[aria-current],.bottom-nav a[aria-current]{background:#ffffff25;color:#fff}
+.app-nav a:focus-visible,.bottom-nav a:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+/* h1: 페이지 이름, h2: 주요 섹션, h3: 카드 내부 설명 */
+.page-title{margin:0 0 22px;color:#fff;font-size:25px;font-weight:700;line-height:1.3;letter-spacing:-.04em}
+.shell .section-heading h2,.shell .dashboard-block .section-heading h2,.shell .news-block-heading h2,.shell #weather-section>.section-heading h2,.shell #places-section .section-heading h2{margin:0;font-size:19px;font-weight:700;line-height:1.4;letter-spacing:-.035em}
+.shell .my-panel h2,.shell .trip-head h2,.shell .route-chat h3,.shell .news-block-heading h3{margin:0;font-size:16px;font-weight:700;line-height:1.45;letter-spacing:-.025em}
+.shell .section-heading,.shell .dashboard-block .section-heading{min-height:0;margin:0 0 12px;align-items:center}
+.shell .section-heading>div,.shell .news-block-heading>div,.shell .my-section-heading>div{min-width:0}
+.shell input,.shell select,.shell textarea,.shell button{font-family:inherit}
+.shell .chat-form,.shell .destination-input,.shell .my-form-row,.shell .news-search{align-items:center;gap:8px}
+.shell .chat-form input,.shell .destination-input input,.shell .my-form-row input,.shell .news-search input{min-width:0;flex:1}
+.shell .button,.shell .send{display:inline-flex;align-items:center;justify-content:center;min-height:44px;flex-shrink:0}
+.shell .news-block-heading{align-items:flex-start;gap:12px}.shell .news-block-heading p{margin-top:4px}
+@media(max-width:350px){.page{padding-left:var(--content-gutter);padding-right:var(--content-gutter)}.app-nav,.bottom-nav{padding-left:8px;padding-right:8px}.shell .destination-input{flex-wrap:nowrap}.shell .destination-input input{flex:1 1 0;width:0}.shell .news-block-heading{flex-wrap:wrap}}
+html{scrollbar-gutter:stable}body{min-height:100dvh}
+
+/* 일자별 날씨 카드와 같은 곡률과 차분한 색상 */
+:root{--card-radius:20px}
+.tiles .tile-bar,.letter-button,.shell .panel,.shell .forecast,.shell .forecast-day,.shell .my-panel,.shell .route-panel,.shell .places-panel,.shell .fortune-panel,.shell .daily-tile,.shell .daily-fortune,.shell .commute-disclosure>summary,.detail-content,.provider,.headline-link,.headline-empty{border-radius:var(--card-radius)}
+.shell .panel,.shell .forecast,.shell .daily-tile,.shell .daily-fortune{background:#f8f6f5f2;border-color:#ffffff66}
+.tiles .tile-bar{background:#39333f99}
+.tiles .score-weather .bar-fill{background:linear-gradient(160deg,#f3efeb,#e8e1dc)}
+.tiles .traffic .bar-fill{background:linear-gradient(160deg,#eef1f3,#dfe6ea)}
+.tiles .score-fortune .bar-fill{background:linear-gradient(160deg,#f2eff3,#e6dfe8)}
+.tiles .score-world .bar-fill{background:linear-gradient(160deg,#eff3f1,#dfe9e4)}
+#weather-section .forecast-state-clear{background:linear-gradient(135deg,#806b64,#aa8d7d)}
+#weather-section .forecast-state-cloudy{background:linear-gradient(135deg,#625f70,#8a8190)}
+#weather-section .forecast-state-rain{background:linear-gradient(135deg,#4d6375,#798b98)}
+#weather-section .forecast-state-snow{background:linear-gradient(135deg,#536d72,#81999a)}
+#weather-section .forecast-day:not(.forecast-state-pending) .weather-icon{background:#f8f6f3e8}
+
+/* 검색과 질문 입력은 별도의 겉 상자 없이 표시합니다. */
+.shell .news-explore{padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.shell .news-explore .news-section-head h3{color:#fff}
+.shell .weather-chat .chat-form,.shell .route-chat .chat-form{padding:0;border:0;background:transparent;box-shadow:none}
+
+/* 따뜻한 오렌지 포인트와 짙은 선으로 맞춘 기능 아이콘 */
+:root{--icon-ink:#493c39;--icon-accent:#ed8750;--icon-surface:#f8e9df}
+.app-nav a,.bottom-nav a{color:#e7dcd9}
+.app-nav a[aria-current],.bottom-nav a[aria-current]{color:#fff;background:#ffffff1f}
+.app-nav a[aria-current] svg,.bottom-nav a[aria-current] svg{color:#ffae7f}
+.letter-icon{background:var(--icon-surface);color:var(--icon-ink)}
+.letter-icon svg{stroke:currentColor}
+.letter-icon svg path:last-child{stroke:var(--icon-accent)}
+.tiles .bar-icon,.tiles .score-weather .bar-icon,.tiles .traffic .bar-icon{background:#f9eee7b8}
+.tiles .connect-icon{background:#f9eee7c9;color:var(--icon-ink)}
+.tiles .health-connect .connect-icon::before,.tiles .health-connect .connect-icon::after,.tiles .busy-connect .connect-icon::before,.tiles .busy-connect .connect-icon::after{background:var(--icon-ink)}
+.shell .point-dot,.shell .my-avatar{background:var(--icon-surface);color:var(--icon-ink)}
+.shell .destination-dot{color:#c66b42}
+
+/* 주요 동작은 따뜻한 오렌지, 보조 동작은 연한 피치로 통일합니다. */
+:root{--action-primary:#f57921;--action-primary-hover:#e9680d;--action-soft:#f8e9df;--action-text:#853f22;--action-border:#e8c6b3}
+.shell .button.primary,.shell .button.secondary,.shell .send,.detail-cta{background:var(--action-primary);border-color:var(--action-primary);color:#fff}
+.shell .button.primary:hover:not(:disabled),.shell .button.secondary:hover:not(:disabled),.shell .send:hover:not(:disabled),.detail-cta:hover{background:var(--action-primary-hover)}
+.shell .button.quiet,.shell .news-more,.shell .time-chip,.shell .place-chip,.shell .news-trend-chip{background:var(--action-soft);border-color:var(--action-border);color:var(--action-text)}
+.shell .button.quiet:hover:not(:disabled),.shell .news-more:hover:not(:disabled),.shell .time-chip:hover:not(:disabled),.shell .place-chip:hover:not(:disabled),.shell .news-trend-chip:hover:not(:disabled),.shell .time-chip[aria-pressed="true"],.shell .place-chip[aria-pressed="true"]{background:#f3d8c8;border-color:#d99c78;color:#713419}
+.shell .time-chip:disabled,.shell .button:disabled,.shell .send:disabled{background:#e9e3df;border-color:#ded6d0;color:#8b817c;cursor:not-allowed}
+.shell .place-entry .button{background:transparent;color:var(--action-text);text-decoration-color:#c98b6a}
+.shell .place-entry .button:hover{background:var(--action-soft);color:#713419}
+.shell .refresh-icon:hover,.shell .news-refresh-icon:hover{background:#f7e5da;color:#713419}
+
+/* 내비별 경로를 같은 구성과 따뜻한 중립색으로 표시합니다. */
+.shell .route-panel .route-summary,.shell .commute-result .route-summary{margin:16px 0 8px;color:#54464a;font-size:13px;line-height:1.45}
+.shell .route-panel .route-option,.shell .commute-result .route-option{background:#f5eeeb;border:0;border-radius:var(--card-radius);padding:15px 16px;margin:8px 0;box-shadow:none}
+.shell .route-panel .route-option::before,.shell .commute-result .route-option::before{content:none}
+.shell .route-option .route-option-type{display:block;color:#9b5c3c;font-size:11px;font-weight:700;margin-bottom:5px}
+.shell .route-option strong{color:#483b3e;font-size:16px}
+.shell .route-option p,.shell .route-option .route-path-label,.shell .route-path-empty{color:#786b6b}
+.shell .route-option .route-path{border-color:#e6d9d3}
+.shell .route-option .route-path-chip{background:#fffaf7;color:#5d4c48;box-shadow:none}
+.shell .route-option .route-path-arrow{color:#c29078}
+.shell .tmap-result:not(:empty){border-color:#e7d9d3;margin-top:18px;padding-top:2px}
+.route-provider-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 1px 0;color:#766a6a;font-size:11px;line-height:1.5}
+.shell .route-provider-footer .source{margin:0;padding:0;color:#975a3d;font-size:11px}
+
+/* 교통 화면의 정보와 보조 동작을 가볍게 정돈합니다. */
+body[data-view="traffic"] .trip-head h2,body[data-view="traffic"] .point-head strong,body[data-view="traffic"] .route-summary,body[data-view="traffic"] .route-option strong,body[data-view="traffic"] .commute-disclosure>summary,body[data-view="traffic"] .route-disclosure>summary{font-weight:600}
+body[data-view="traffic"] .route-hint,body[data-view="traffic"] .trip-head p,body[data-view="traffic"] .point-label,body[data-view="traffic"] .route-option p,body[data-view="traffic"] .route-path-label{font-weight:400}
+body[data-view="traffic"] .place-chip,body[data-view="traffic"] .time-chip{min-height:36px;padding:6px 11px;border-radius:12px;font-size:11px;font-weight:500;line-height:1.35}
+body[data-view="traffic"] .route-option .route-path-chip{font-weight:500}
+body[data-view="traffic"] .saved-destination{gap:8px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#f7efeb;color:#6d5e5a}
+body[data-view="traffic"] .saved-destination span{font-size:12px;font-weight:500;overflow-wrap:anywhere}
+body[data-view="traffic"] .saved-destination .button{min-height:36px;padding:7px 10px;font-weight:500}
+body[data-view="traffic"] .route-apply{display:flex;width:100%;margin-top:16px;min-height:44px;font-weight:600}
+
+/* 출발지 보조 버튼은 가볍게, 주요 동작은 선명하게 표시합니다. */
+body[data-view="traffic"] .trip-actions .button{min-height:36px;padding:7px 12px;border-radius:11px;font-size:12px;font-weight:500}
+body[data-view="traffic"] .point-head{align-items:flex-start}
+body[data-view="traffic"] .point-head>div{min-width:0}
+
+/* 검색 결과와 뉴스 등의 호버·키보드 포커스도 같은 따뜻한 계열을 사용합니다. */
+.shell .search-result:hover,.shell .search-result:focus-visible{border-color:#dfaa88;background:#fff0e5;color:#713419}
+.shell .top-nav a:hover,.shell .top-nav a:focus-visible{background:#f8e9df;color:#713419}
+.shell .daily-tile:hover{border-color:#e4c1ae;background:#fff8f3}
+.shell .news-top-item:hover strong,.shell .daily-news-item:hover{color:#a84d1b}
+.shell .place-entry .button:last-child:hover{background:#fae6da;color:#873d28}
+.shell button:focus-visible,.shell a:focus-visible,.shell input:focus-visible,.shell select:focus-visible,.shell textarea:focus-visible,.shell summary:focus-visible,.shell .profile-photo-controls input:focus-visible+button{outline-color:#bd5a24}
+.bottom-nav a:focus-visible,.app-nav a:focus-visible{outline-color:#fff}
+
+/* 제목과 수치의 위계는 유지하면서 전체 글자 무게를 낮춥니다. */
+.page-title,.page .hero h2{font-weight:600}
+.shell .section-heading h2,.shell .dashboard-block .section-heading h2,.shell .news-block-heading h2,.shell #weather-section>.section-heading h2,.shell #places-section .section-heading h2{font-weight:600}
+.shell .my-panel h2,.shell .trip-head h2,.shell .route-chat h3,.shell .news-block-heading h3,.shell h3{font-weight:600}
+.shell .panel strong,.shell .panel b,.shell .forecast-top b,.shell .news-top-item strong,.shell .place-entry>span{font-weight:500}
+.shell .button,.shell .send,.shell .place-chip,.shell .time-chip,.shell .news-trend-chip,.shell .search-result,.app-nav a,.bottom-nav a{font-weight:500}
+.letter-copy strong,.tiles .tile-bar .bar-title,.tiles .health-connect .bar-title{font-weight:500}
+.shell .route-option strong,.shell .current-temp strong{font-weight:600}
+
+.hero-description{white-space:nowrap;font-size:clamp(9px,2.85vw,12px);letter-spacing:-.035em}
+
+/* 상세 화면의 큰 카드 모서리를 살짝 정리합니다. */
+.shell .panel,.shell .forecast,.shell .my-panel,.shell .route-panel,.shell .places-panel,.shell .fortune-panel{border-radius:18px}
+
+/* 날씨 아이콘과 카드 안의 강조 문구에 오렌지 포인트를 사용합니다. */
+.shell .weather-icon,#weather-section .forecast-day:not(.forecast-state-pending) .weather-icon{background:#fae7d9}
+.shell .panel strong,.shell .panel b,.shell .point-head strong,.shell .temperature-panel strong,.shell .current-temp strong,.shell .precip-secondary strong,.shell .route-option strong,.shell .route-option .route-option-type,.shell .my-badge{color:#aa4614}
+.shell .source,.shell .route-provider-footer .source,.shell .saved-link{color:#a34417}
+
+/* 페이지별로 남아 있던 두꺼운 라벨과 강조를 한 단계 낮춥니다. */
+body[data-view] .shell :is(h1,h2,h3,h4,strong,b,label,button,summary,.point-label,.time-presets>span,.place-chips-label,.route-path-label,.route-path-chip,.route-summary,.forecast-card-head>span){font-weight:500}
+body[data-view] .shell .page-title{font-weight:600}
+.page .brand,.page .hero h2,.page .letter-copy strong,.page .tiles .tile-bar .bar-title,.sheet :is(h2,h3,strong,.detail-cta){font-weight:500}
+body[data-view="traffic"] .trip-head h2,body[data-view="traffic"] .point-head strong,body[data-view="traffic"] .route-summary,body[data-view="traffic"] .route-option strong,body[data-view="traffic"] .commute-disclosure>summary,body[data-view="traffic"] .route-disclosure>summary,body[data-view="traffic"] .route-apply{font-weight:500}
+
+/* 상세 페이지는 흰 배경과 따뜻한 회색 카드로 가볍게 정리합니다. */
+body:is([data-view="weather"],[data-view="traffic"],[data-view="news"],[data-view="my"]){background:#fff;color:#342d2a}
+body[data-view] .page-title,body[data-view] .shell .section-heading h2,body[data-view] .shell .news-block-heading h2,body[data-view] .shell .news-block-heading h3,body[data-view] .shell .news-results-heading h3,body[data-view] .intro h2{color:#342d2a}
+body[data-view] .intro .sub,body[data-view="traffic"] .intro .sub,body[data-view] .news-block-heading p,body[data-view] footer,body[data-view] .loading-status{color:#786e69}
+body[data-view] .news-manage-link,body[data-view] .news-title-row .news-refresh-icon,body[data-view] .refresh-icon,body[data-view] .news-refresh-icon{color:#a34b1e}
+body[data-view] #weather-section .weather-updated{color:#786e69;text-shadow:none}
+body[data-view] .shell .news-explore .news-section-head h3{color:#342d2a}
+body[data-view] .shell .panel,body[data-view] .shell .forecast{background:#f8f6f4;border-color:#eee9e5}
+body[data-view] .commute-disclosure>summary{background:#f8f6f4;border-color:#eee9e5}
+/* 데일리와 상세 화면의 하단 내비게이션을 같은 밝은 표면으로 맞춥니다. */
+.app-nav,.bottom-nav{background:#fffaf7f2;border-color:#eaded7;box-shadow:0 -4px 20px #6e48390d}
+.app-nav a,.bottom-nav a{color:#786d68}
+.app-nav a[aria-current],.bottom-nav a[aria-current]{background:#f8e8de;color:#9c4319}
+.app-nav a[aria-current] svg,.bottom-nav a[aria-current] svg{color:#c3541d}
+.app-nav a:focus-visible,.bottom-nav a:focus-visible{outline-color:#bd5a24}
+
+/* 프로필 사진은 작고 가벼운 텍스트 동작으로 표시합니다. */
+.shell .profile-photo-controls{display:flex;align-items:center;gap:16px;margin-top:14px}
+.shell .profile-photo-controls .profile-photo-action{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px 0;border:0;background:transparent;color:#a34417;font:500 12px/1.4 'Noto Sans KR',sans-serif;cursor:pointer}
+.shell .profile-photo-controls .profile-photo-action:hover{text-decoration:underline;text-underline-offset:3px}
+.shell .profile-photo-controls:has(#profile-photo:focus-visible) label,.shell .profile-photo-controls .profile-photo-action:focus-visible{outline:2px solid #bd5a24;outline-offset:3px;border-radius:3px}
+
+/* 상세 정보 카드는 둥근 정도를 줄여 차분하게 유지합니다. */
+.shell .panel,.shell .forecast,.shell .my-panel,.shell .route-panel,.shell .places-panel,.shell .fortune-panel{border-radius:12px}
+
+/* 제공처별 날씨: 면과 여백으로 구분하고 오렌지는 핵심 정보에만 사용합니다. */
+body[data-view="weather"] .shell .forecast{background:#fafafa;border:0;box-shadow:none}
+body[data-view="weather"] .forecast .forecast-top b{color:#37302d;font-weight:500}
+body[data-view="weather"] .forecast .issued,body[data-view="weather"] .forecast :is(.current-temp span,.current-temp small,.temperature-panel span,.temperature-panel small,.precip-secondary,.precip-secondary small,.hourly-heading span,.hour){color:#817772}
+body[data-view="weather"] .forecast .current-temp strong{color:#ae4d1b;font-weight:500}
+body[data-view="weather"] .forecast :is(.temperature-panel strong,.precip-secondary strong,.hourly-heading strong,.hour b){color:#49403b;font-weight:500}
+body[data-view="weather"] .forecast .weather-icon{background:#f8e9de}
+body[data-view="weather"] .forecast .temperature-panel{background:transparent;border:0;border-radius:0;padding:10px 0}
+body[data-view="weather"] .forecast .temperature-panel>div+div{border-color:#e9e3de}
+body[data-view="weather"] .forecast .comment{background:transparent;color:#655b56;min-height:0;padding:0;line-height:1.65}
+body[data-view="weather"] .forecast .outerwear-advice{background:#f3f1ef;color:#65574f}
+body[data-view="weather"] .forecast .outerwear-advice strong{color:#a44c20}
+body[data-view="weather"] .forecast .outerwear-advice small{color:#81736a}
+body[data-view="weather"] .forecast .hourly{border-color:#e9e3de}
+body[data-view="weather"] .forecast .hour-bar{background:#ebe6e2}
+body[data-view="weather"] .forecast .hour-bar i{background:#df9c74}
+
+/* 날짜별 예보는 날씨 상태가 즉시 구분되도록 선명하게 표현합니다. */
+#weather-section .forecast-state-clear{background:linear-gradient(135deg,#c45b0d,#e67d20)}
+#weather-section .forecast-state-cloudy{background:linear-gradient(135deg,#3d609f,#6688bf)}
+#weather-section .forecast-state-rain{background:linear-gradient(135deg,#1d5cb3,#288bce)}
+#weather-section .forecast-state-snow{background:linear-gradient(135deg,#087c89,#27a4ab)}
+#weather-section .forecast-state-pending{background:#f1f3f5}
+
+/* 관심 키워드는 작은 두 개의 독립 동작으로 구성합니다. */
+.shell .news-keywords{gap:6px}
+.shell .news-keyword{display:inline-flex;align-items:center;gap:0;min-height:34px;border:0;border-radius:12px;background:#f9eae0;overflow:hidden}
+.shell .news-keyword button,.shell .news-keyword .news-trend-chip{min-height:34px;border:0;border-radius:0;background:transparent;color:#99451e;font-size:12px;font-weight:500;line-height:1.3;cursor:pointer}
+.shell .news-keyword button:first-child{padding:6px 3px 6px 10px}
+.shell .news-keyword .news-keyword-remove{min-width:34px;padding:4px 8px;font-size:17px;font-weight:400}
+.shell .news-keyword button:hover{background:#f3d7c6;color:#713419}
+.shell .news-keyword button:focus-visible{outline:2px solid #bd5a24;outline-offset:-2px}
+.shell .news-visual{background:#f9e8dc;color:#c35b27}
+
+/* 관심 키워드는 카드 없이 페이지 흐름에 맞춰 배치합니다. */
+body[data-view="news"] .shell .news-explore{background:transparent;border:0;box-shadow:none;padding:0;margin:0}
+body[data-view="news"] .news-explore .news-top-heading{margin:0 0 10px}
+body[data-view="news"] .news-explore .news-search{margin:16px 0 0}
+body[data-view="news"] .news-results-heading{margin-top:22px}
+
+/* 삭제 표시는 작게 보이되 누를 수 있는 영역은 유지합니다. */
+body[data-view] .shell .news-keyword .news-keyword-remove{font-size:13px;font-weight:400}
+body[data-view] .shell .news-keyword .news-keyword-remove:hover{background:transparent;color:#99451e}
+/* 본문·라벨의 굵은 강조를 덜고 페이지 제목만 구분합니다. */
+body[data-view] .shell :is(strong,b,label,button,summary,.point-label,.time-presets>span,.place-chips-label,.route-path-label,.route-path-chip,.route-summary,.forecast-card-head>span){font-weight:400}
+body[data-view="traffic"] .shell :is(.point-head strong,.route-summary,.route-option strong,.commute-disclosure>summary,.route-disclosure>summary,.route-apply){font-weight:400}
+body[data-view="weather"] .forecast :is(.forecast-top b,.current-temp strong,.temperature-panel strong,.precip-secondary strong,.hourly-heading strong,.hour b){font-weight:400}
+body[data-view] .shell :is(h2,h3,h4){font-weight:500}
+.page .brand,.page .hero h2,.page .letter-copy strong,.page .tiles .tile-bar .bar-title,.sheet :is(h2,h3,strong,.detail-cta){font-weight:400}
+
+/* 정보 카드 배경은 페이지 전반에서 조용한 중립색으로 통일합니다. */
+body[data-view] .shell .panel,body[data-view] .shell .forecast,body[data-view] .commute-disclosure>summary{background:#fafafa;border-color:transparent;box-shadow:none}
+body[data-view="traffic"] .shell .route-panel .route-option,body[data-view="traffic"] .shell .commute-result .route-option,body[data-view="traffic"] .saved-destination{background:#f3f3f2}
+body[data-view="news"] .shell .news-explore{background:transparent}
+
+/* 기사 제목은 중립적인 진회색으로 표시합니다. */
+body[data-view] .shell :is(.news-top-item,.news-result,.daily-news-item),body[data-view] .shell :is(.news-top-item,.news-result) strong{color:#383635}
+body[data-view] .shell :is(.news-top-item,.news-result,.daily-news-item):hover,body[data-view] .shell :is(.news-top-item,.news-result):hover strong{color:#383635}
+
+/* 데일리에서는 배경과 어울리는 다크 내비게이션을 사용합니다. */
+.app-nav{background:#342a38f2;border-color:#ffffff20;box-shadow:0 -4px 20px #241a2522}
+.app-nav a{color:#e2d8dc}
+.app-nav a[aria-current]{background:#ffffff25;color:#fff}
+.app-nav a[aria-current] svg{color:#ffae7f}
+.app-nav a:focus-visible{outline-color:#fff}
+
+/* 날씨 제목 옆의 짧은 서비스 메시지 */
+.page-heading{display:flex;align-items:baseline;gap:10px;margin:0 0 22px}
+.page-heading .page-title{flex:none;margin:0}
+.weather-tagline{display:none}
+body[data-view="weather"] .weather-tagline{display:block;margin:0;color:#98604a;font-size:12px;font-weight:400;line-height:1.45;word-break:keep-all}
+
+/* 사용자 대화 말풍선도 오렌지 계열로 통일합니다. */
+.shell .bubble.user,.shell .fortune-message.user .bubble{background:#fae7da;color:#884019}
+
+.share-score{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;margin:15px auto 0;padding:7px 13px;border:1px solid #ffffff70;border-radius:999px;background:#241b2933;color:#fff;font:500 12px/1.2 'Noto Sans KR',sans-serif;cursor:pointer}
+.share-score svg{width:15px;height:15px;flex:none}
+.share-score:hover{background:#241b2955}.share-score:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.share-status:not(:empty){display:block;margin-top:7px;color:#fff;font-size:11px;line-height:1.4}
+body[data-view="weather"] .weather-tagline{margin-left:auto;text-align:right}
+
+.share-sheet{max-height:90dvh}.share-hint,.share-dialog-status{font-size:12px;line-height:1.5;color:#ffffffc9}.share-preview{max-height:45dvh;overflow:auto;border-radius:12px;background:#211c26;margin:14px 0}.share-preview img{display:block;width:100%;height:auto}.share-preview p{padding:24px;text-align:center;font-size:13px;color:#ffffffc9}.share-actions{display:flex;flex-wrap:wrap;gap:8px}.share-actions button{min-height:44px;flex:1 1 120px;border:0;border-radius:12px;font:500 13px 'Noto Sans KR',sans-serif;cursor:pointer}.share-actions button[hidden]{display:none}.share-action-primary{background:#f57921;color:#fff}.share-action-primary:disabled{opacity:.55}.share-action-secondary{background:#ffffff20;color:#fff}.share-dialog-status:empty{display:none}.share-actions button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* 관심 키워드 선택 칩은 마우스를 올려도 배경이 바뀌지 않습니다. */
+body[data-view] .shell .news-keyword .news-trend-chip:hover:not(:disabled){background:transparent;color:#99451e;border-color:transparent}
+body[data-view="my"] .shell .my-keywords .news-keyword button:hover{background:transparent;color:#99451e}
+
+#detail-dialog.smalltalk-detail .sheet{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+#detail-dialog.smalltalk-detail .detail-content{padding-bottom:18px}
+
+.account-actions{margin-top:14px}.google-login{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:9px 15px;border:1px solid #dadce0;border-radius:10px;background:#fff;color:#3c4043;text-decoration:none;font:500 14px/1.4 'Noto Sans KR',sans-serif}.google-login[hidden],.account-actions button[hidden]{display:none}.google-mark{font:600 18px/1 Arial,sans-serif;color:#4285f4}.account-status{color:#9c4319;font-size:12px;line-height:1.5}.account-status:empty{display:none}
+.account-lock{display:none}.account-restricted>.account-lock{display:flex;align-items:center;justify-content:space-between;gap:12px}.account-restricted>*:not(.account-lock){display:none}.account-lock h2{margin:0;font-size:17px;font-weight:600}.account-dialog{width:min(90vw,360px);border:0;border-radius:20px;padding:24px;color:#292522;box-shadow:0 18px 60px #0003}.account-dialog::backdrop{background:#0008}.account-dialog h2{font-size:20px;margin:0}.account-dialog p{font-size:14px;line-height:1.6;margin:12px 0 20px}.account-dialog .button{margin-left:8px}.guest-fortune-input{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px;margin:16px 0;font-size:14px}.guest-fortune-input[hidden]{display:none}.guest-fortune-input input,.guest-fortune-input select{min-width:0}.guest-fortune-input p{grid-column:1/-1;margin:0;color:#706960;font-size:12px}
+.score-history{margin-top:12px;color:#77716c;font-size:13px;line-height:1.6}.score-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #f0ece9}.score-history-row:last-child{border-bottom:0}.score-history-row>div{min-width:0}.score-history-date,.score-history-row small{display:block}.score-history-date{color:#3c3632;font-size:14px}.score-history-row small{color:#8b817a;font-size:12px}.score-history-row strong{flex:none;color:#e96b24;font-size:18px;font-weight:600}
+#profile-panel[hidden]{display:none!important}
+#profile-details[hidden]{display:none}.profile-heading{flex:1;min-width:0}.profile-heading p{overflow-wrap:anywhere}.shell #profile-edit{flex:none;padding:4px 0;border:0;background:transparent;color:#a34417;font:500 12px/1.4 'Noto Sans KR',sans-serif;cursor:pointer}
+.account-lock-copy{min-width:0}.account-lock-copy p{margin:4px 0 0;color:#738499;font-size:12px;line-height:1.65;word-break:keep-all}.account-lock .button{flex:none}
+
+/* Keep focus indicators aligned with the primary action color across views. */
+body :is(.shell,.page,dialog) :is(input,select,textarea):focus{outline:2px solid var(--action-primary);outline-offset:1px}
+body :is(.shell,.page,.bottom-nav,.app-nav,dialog) :is(button,a,summary):focus-visible,
+.shell .news-keyword button:focus-visible,
+.shell .profile-photo-controls:has(#profile-photo:focus-visible) label,
+.shell .profile-photo-controls .profile-photo-action:focus-visible{outline-color:var(--action-primary)}
+
+.shell .places-panel .my-section-heading{margin-bottom:6px}
+.shell .places-panel .my-section-heading h2{margin:0;font-size:16px;line-height:1.45;font-weight:500}

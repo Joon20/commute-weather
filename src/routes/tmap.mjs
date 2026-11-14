@@ -4,9 +4,14 @@ export function normalizeTmap(payload, fetchedAt=new Date().toISOString()) {
   const summary=payload.features.find(f=>Number.isFinite(f?.properties?.totalTime)&&Number.isFinite(f?.properties?.totalDistance))?.properties;
   if (!summary) throw new Error('TMAP_NO_ROUTE');
   const points=payload.features.filter(f=>f?.geometry?.type==='Point');
-  const roadNames=[...new Set(points.map(f=>f.properties?.nextRoadName).filter(name=>typeof name==='string'&&name.trim()&&!['일반도로','교차로'].includes(name)))];
+  const validName=name=>typeof name==='string'&&name.trim()&&!['일반도로','교차로'].includes(name.trim());
+  const distances=new Map(),encountered=[];let lastRoad=null;
+  for(const feature of payload.features){const props=feature?.properties||{};if(feature?.geometry?.type==='Point'&&validName(props.nextRoadName)){lastRoad=props.nextRoadName.trim();encountered.push(lastRoad)}else if(feature?.geometry?.type==='LineString'){const name=validName(props.name)?props.name.trim():lastRoad;if(name){encountered.push(name);if(Number.isFinite(props.distance)&&props.distance>0)distances.set(name,(distances.get(name)||0)+props.distance)}}}
+  const roadOrder=[...new Set(encountered)];
+  const selected=distances.size?new Set([...distances].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([name])=>name)):new Set(roadOrder.filter((_,i)=>i===0||i===roadOrder.length-1||(roadOrder.length>3&&(i===Math.floor((roadOrder.length-1)/3)||i===Math.floor(2*(roadOrder.length-1)/3)))));
+  const majorRoads=roadOrder.filter(name=>selected.has(name)).slice(0,4);
   const directions=[...new Set(points.map(f=>f.properties?.description).filter(text=>typeof text==='string'&&text.includes('방면')))].slice(0,6);
-  return {provider:'tmap',providerName:'티맵',fetchedAt,departureBasis:'current',routes:[{id:'tmap-0',durationSeconds:summary.totalTime,durationMinutes:Math.ceil(summary.totalTime/60),distanceMeters:summary.totalDistance,tollKrw:Number.isFinite(summary.totalFare)?summary.totalFare:null,majorRoads:roadNames.slice(0,6),directions}]};
+  return {provider:'tmap',providerName:'티맵',fetchedAt,departureBasis:'current',routes:[{id:'tmap-0',durationSeconds:summary.totalTime,durationMinutes:Math.ceil(summary.totalTime/60),distanceMeters:summary.totalDistance,tollKrw:Number.isFinite(summary.totalFare)?summary.totalFare:null,majorRoads,directions}]};
 }
 export async function fetchTmap({apiKey,origin,destination,departureTime=null,searchOption=0,fetchImpl=fetch}) {
   if(!apiKey?.trim()) throw new Error('MISSING_TMAP_APP_KEY');

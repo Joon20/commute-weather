@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS score_history (
+  user_id INTEGER NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+  score_date TEXT NOT NULL,
+  total INTEGER NOT NULL CHECK(total BETWEEN 0 AND 100),
+  weather INTEGER CHECK(weather BETWEEN 0 AND 100),
+  traffic INTEGER CHECK(traffic BETWEEN 0 AND 100),
+  world INTEGER CHECK(world BETWEEN 0 AND 100),
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(user_id, score_date)
+);

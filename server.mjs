@@ -10,6 +10,12 @@ import { fetchRoutes } from './src/routes/kakao.mjs';
 import { fetchTmap } from './src/routes/tmap.mjs';
 import { chatRoute } from './src/chat/route-gemini.mjs';
 import { chatFortune } from './src/chat/fortune.mjs';
+import { profileFromConversation } from './src/chat/fortune-profile.mjs';
+import { composeBriefing } from './src/chat/briefing.mjs';
+import { composeSmalltalk } from './src/chat/smalltalk.mjs';
+import { createGoogleAuth } from './src/auth/google.mjs';
+import { openLocalActivityDb } from './src/server/local-activity-db.mjs';
+import { randomBytes } from 'node:crypto';
 import { searchNaverNews } from './src/news/naver.mjs';
 const root=dirname(fileURLToPath(import.meta.url));
 let localEnv='';
@@ -22,6 +28,11 @@ const betaPassword=publicBeta?'':(config.BETA_PASSWORD||'');
 const externalHost=host!=='127.0.0.1'&&host!=='localhost';
 if(externalHost&&!publicBeta&&betaPassword.length<16)throw Error('외부 접속 시 BETA_PASSWORD를 16자 이상으로 설정해야 합니다.');
 const betaLimit=createBetaLimits();
+const googleAuth=createGoogleAuth({clientId:config.GOOGLE_CLIENT_ID,clientSecret:config.GOOGLE_CLIENT_SECRET,redirectUri:config.GOOGLE_REDIRECT_URI});
+let activityDb=null;
+if(!externalHost){try{activityDb=await openLocalActivityDb(root)}catch{console.error('로컬 활동 기록 DB를 열지 못했습니다. Node.js 22.5 이상과 파일 권한을 확인하세요.')}}
+function recordActivity(req,type,...args){const identity=googleAuth.identity(req.headers.cookie);if(!identity||!activityDb)return;try{activityDb[type](identity,...args)}catch{console.error('활동 기록 저장에 실패했습니다.')}}
+const guestFortuneUses=new Map();
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml'};
 const json=(res,status,data)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(data))};
 async function readBody(req){let raw='';for await(const c of req){raw+=c;if(raw.length>12000)throw Error('BODY_TOO_LARGE')}return JSON.parse(raw||'{}')}
@@ -29,24 +40,59 @@ createServer(async(req,res)=>{
  const url=new URL(req.url,'http://localhost');
  if(betaPassword&&!validBetaAuthorization(req.headers.authorization,betaPassword)){if(!betaLimit('auth',100,60000)){res.writeHead(429,{'content-type':'text/plain; charset=utf-8','retry-after':'60'});return res.end('잠시 후 다시 시도해 주세요.')}res.writeHead(401,{'www-authenticate':'Basic realm="Private beta", charset="UTF-8"','cache-control':'no-store'});return res.end('Beta access required')}
  if(externalHost&&req.method==='POST'){const origin=req.headers.origin;if(origin){let parsed;try{parsed=new URL(origin)}catch{return json(res,403,{error:'허용되지 않은 요청입니다.'})}if(parsed.host!==req.headers.host)return json(res,403,{error:'허용되지 않은 요청입니다.'})}}
- if(externalHost&&url.pathname.startsWith('/api/')){const chat=['/api/chat','/api/route-chat','/api/fortune-chat'].includes(url.pathname);if(!betaLimit(chat?'chat':'api',chat?120:3000,3600000))return json(res,429,{error:'베타 사용 한도에 도달했어요. 잠시 후 다시 시도해 주세요.'})}
+ if(externalHost&&url.pathname.startsWith('/api/')){const chat=['/api/chat','/api/route-chat','/api/fortune-chat','/api/briefing','/api/smalltalk'].includes(url.pathname);if(!betaLimit(chat?'chat':'api',chat?120:3000,3600000))return json(res,429,{error:'베타 사용 한도에 도달했어요. 잠시 후 다시 시도해 주세요.'})}
 
+ if(req.method==='GET'&&url.pathname==='/api/auth/session')return json(res,200,googleAuth.status(req.headers.cookie));
+ if(url.pathname==='/api/score-history'&&['GET','POST'].includes(req.method)){
+  const identity=googleAuth.identity(req.headers.cookie);if(!identity)return json(res,401,{error:'로그인이 필요해요.'});
+  if(!activityDb)return json(res,503,{error:'점수 기록 저장소에 연결하지 못했어요.'});
+  try{
+   if(req.method==='GET')return json(res,200,{items:activityDb.scoreHistory(identity)});
+   const body=await readBody(req),scores={};
+   for(const key of ['weather','traffic','world']){const value=body[key];if(value!=null&&(!Number.isInteger(value)||value<0||value>100))return json(res,400,{error:'점수를 확인해 주세요.'});scores[key]=value??null}
+   const values=Object.values(scores).filter(x=>x!==null);if(values.length<2)return json(res,400,{error:'두 가지 이상의 점수가 필요해요.'});
+   const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+   activityDb.saveScore(identity,date,Math.round(values.reduce((a,b)=>a+b,0)/values.length),scores);
+   return json(res,200,{ok:true});
+  }catch{return json(res,500,{error:'점수 기록을 처리하지 못했어요.'})}
+ }
+ if(req.method==='GET'&&url.pathname==='/auth/google'){
+  if(!betaLimit('google-login',60,3600000))return json(res,429,{error:'잠시 후 다시 시도해 주세요.'});
+  try{const start=googleAuth.begin();res.writeHead(302,{'location':start.url,'set-cookie':start.cookie,'cache-control':'no-store','referrer-policy':'no-referrer'});return res.end()}catch{return json(res,503,{error:'구글 로그인이 아직 설정되지 않았어요.'})}
+ }
+ if(req.method==='GET'&&url.pathname==='/auth/google/callback'){
+  try{const result=await googleAuth.finish({header:req.headers.cookie,state:url.searchParams.get('state'),code:url.searchParams.get('code')});try{activityDb?.login(result.identity)}catch{console.error('로그인 기록 저장에 실패했습니다.')}res.writeHead(303,{'location':'/classic.html?login=success#places-section','set-cookie':result.cookies,'cache-control':'no-store','referrer-policy':'no-referrer'});return res.end()}catch{res.writeHead(303,{'location':'/classic.html?login=error#places-section','set-cookie':googleAuth.clearAttempt(),'cache-control':'no-store','referrer-policy':'no-referrer'});return res.end()}
+ }
+ if(req.method==='POST'&&url.pathname==='/api/auth/logout'){
+  const origin=req.headers.origin;let expected;try{expected=new URL(config.GOOGLE_REDIRECT_URI).origin}catch{}if(!origin||origin!==expected)return json(res,403,{error:'요청 출처를 확인해 주세요.'});res.setHeader('set-cookie',googleAuth.logout(req.headers.cookie));return json(res,200,{ok:true});
+ }
+ if(req.method==='POST'&&url.pathname==='/api/smalltalk'){
+  try{const body=await readBody(req);const headlines=body?.headlines;if(!Array.isArray(headlines)||!headlines.length||headlines.length>50||headlines.some(x=>typeof x!=='string'||!x.trim()||x.length>300))return json(res,400,{error:'뉴스 제목을 확인해 주세요.'});const result={topic:await composeSmalltalk({apiKey:config.GEMINI_API_KEY,headlines})};recordActivity(req,'smalltalk',result);return json(res,200,result);}catch{return json(res,502,{error:'스몰토크 주제를 만들지 못했어요.'})}
+ }
+ if(req.method==='POST'&&url.pathname==='/api/briefing'){
+  try{const body=await readBody(req);if(!body||typeof body!=='object'||Array.isArray(body))return json(res,400,{error:'브리프 정보를 확인해 주세요.'});const fields=['weather','traffic','news'];if(fields.some(key=>body[key]!=null&&(typeof body[key]!=='string'||body[key].length>1200)))return json(res,400,{error:'브리프 정보를 확인해 주세요.'});const facts=Object.fromEntries(fields.map(key=>[key,body[key]||null]));return json(res,200,await composeBriefing({apiKey:config.GEMINI_API_KEY,...facts}));}catch{return json(res,502,{error:'브리프를 다듬지 못했어요.'})}
+ }
+ if(req.method==='POST'&&url.pathname==='/api/activity/briefing'){if(!googleAuth.identity(req.headers.cookie))return json(res,401,{error:'로그인이 필요해요.'});try{const body=await readBody(req);if(typeof body.content!=='string'||!body.content.trim()||body.content.length>6000)return json(res,400,{error:'브리프 내용을 확인해 주세요.'});recordActivity(req,'briefing',{content:body.content});return json(res,200,{ok:true})}catch{return json(res,400,{error:'브리프를 저장하지 못했어요.'})}}
  if(req.method==='POST'&&url.pathname==='/api/fortune-chat'){
+  let guestKey=null;
   try{const b=await readBody(req);if(typeof b.message!=='string'||!b.message.trim()||b.message.length>1000||!b.profile||typeof b.profile!=='object'||Array.isArray(b.profile))return json(res,400,{error:'프로필과 질문을 확인해 주세요.'});
    const profile={};for(const key of ['name','birth','calendar','time','place','gender','mbti','traits']){const value=b.profile[key];if(typeof value==='string')profile[key]=value.slice(0,key==='traits'?500:100)}
-   if(!/^\d{4}-\d{2}-\d{2}$/.test(profile.birth||''))return json(res,400,{error:'My에서 생년월일을 저장해 주세요.'});
-   const result=await chatFortune({apiKey:config.GEMINI_API_KEY,message:b.message.trim(),profile,history:Array.isArray(b.history)?b.history:[]});return json(res,200,result);
-  }catch(e){const msg=e.message||'';if(msg.startsWith('생년월일')||msg.startsWith('양력')||msg.startsWith('태어난'))return json(res,400,{error:msg});return json(res,502,{error:/^(MISSING_GEMINI_API_KEY|GEMINI_)/.test(msg)?msg:'운세를 불러오지 못했어요.'})}
+   if(!googleAuth.status(req.headers.cookie).user){const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());for(const [key,value] of guestFortuneUses)if(value.day!==day)guestFortuneUses.delete(key);let id=(req.headers.cookie||'').match(/(?:^|;\s*)fortune_guest=([A-Za-z0-9_-]{43})(?:;|$)/)?.[1];if(!id){id=randomBytes(32).toString('base64url');res.setHeader('set-cookie',`fortune_guest=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${externalHost?'; Secure':''}`)}guestKey=id;if(guestFortuneUses.has(id))return json(res,401,{code:'FORTUNE_LOGIN_REQUIRED',error:'오늘의 무료 운세를 사용했어요. 계속하려면 로그인해 주세요.'});guestFortuneUses.set(id,{day})}
+   const history=Array.isArray(b.history)?b.history.filter(x=>['user','model'].includes(x?.role)&&typeof x.text==='string'&&x.text.length<=4000).slice(-10):[];
+   const resolved=profileFromConversation(profile,history,b.message.trim());
+   if(!resolved.birth||!['solar','lunar','lunar-leap'].includes(resolved.calendar))return json(res,200,{answer:'운세를 살펴보려면 생년월일과 양력인지 음력인지 알려주세요. 태어난 시간을 아시면 함께 말씀해 주셔도 좋아요.'});
+   const result=await chatFortune({apiKey:config.GEMINI_API_KEY,message:b.message.trim(),profile:resolved,history});return json(res,200,result);
+  }catch(e){if(guestKey)guestFortuneUses.delete(guestKey);const msg=e.message||'';if(msg.startsWith('생년월일')||msg.startsWith('양력')||msg.startsWith('태어난'))return json(res,400,{error:msg});return json(res,502,{error:/^(MISSING_GEMINI_API_KEY|GEMINI_)/.test(msg)?msg:'운세를 불러오지 못했어요.'})}
  }
  if(req.method==='GET'&&url.pathname==='/api/news'){
   const query=(url.searchParams.get('q')||'').trim(),start=Number(url.searchParams.get('start')||1);
   if(!query||query.length>100||!Number.isInteger(start)||start<1||start>1000)return json(res,400,{error:'검색어와 검색 범위를 확인해 주세요.'});
-  try{return json(res,200,await searchNaverNews({clientId:config.NAVER_CLIENT_ID,clientSecret:config.NAVER_CLIENT_SECRET,query,start}))}catch(e){return json(res,e.message==='NAVER_NEWS_NOT_CONFIGURED'?503:502,{error:e.message==='NAVER_NEWS_NOT_CONFIGURED'?'네이버 뉴스 API 연결이 필요해요.':'뉴스 검색을 불러오지 못했어요.'})}
+  try{const result=await searchNaverNews({clientId:config.NAVER_CLIENT_ID,clientSecret:config.NAVER_CLIENT_SECRET,query,start});recordActivity(req,'news',query,result);return json(res,200,result)}catch(e){return json(res,e.message==='NAVER_NEWS_NOT_CONFIGURED'?503:502,{error:e.message==='NAVER_NEWS_NOT_CONFIGURED'?'네이버 뉴스 API 연결이 필요해요.':'뉴스 검색을 불러오지 못했어요.'})}
  }
  if(req.method==='GET'&&url.pathname==='/api/tmap-routes'){
   const values=['originLat','originLon','destinationLat','destinationLon'].map(x=>Number(url.searchParams.get(x)));
   if(values.some((x,i)=>!Number.isFinite(x)||x<(i%2?124:33)||x>(i%2?132:39.8)))return json(res,400,{error:'출발지와 목적지를 확인해 주세요.'});
-  try{return json(res,200,await fetchTmap({apiKey:config.TMAP_APP_KEY,origin:{lat:values[0],lon:values[1]},destination:{lat:values[2],lon:values[3]},departureTime:url.searchParams.get('departureTime')||null,searchOption:Number(url.searchParams.get('searchOption')||0)}))}catch(e){return json(res,502,{error:/^(TMAP|MISSING_TMAP)_/.test(e.message)?e.message:'티맵 경로를 조회하지 못했습니다.'})}
+  try{const departure=url.searchParams.get('departureTime')||null,result=await fetchTmap({apiKey:config.TMAP_APP_KEY,origin:{lat:values[0],lon:values[1]},destination:{lat:values[2],lon:values[3]},departureTime:departure,searchOption:Number(url.searchParams.get('searchOption')||0)});recordActivity(req,'route','tmap',values,departure,result);return json(res,200,result)}catch(e){return json(res,502,{error:/^(TMAP|MISSING_TMAP)_/.test(e.message)?e.message:'티맵 경로를 조회하지 못했습니다.'})}
  }
  if(req.method==='POST'&&url.pathname==='/api/route-chat'){
   try{
@@ -59,7 +105,7 @@ createServer(async(req,res)=>{
  if(req.method==='GET'&&url.pathname==='/api/routes'){
   const values=['originLat','originLon','destinationLat','destinationLon'].map(x=>Number(url.searchParams.get(x)));
   if(values.some((x,i)=>!Number.isFinite(x)||x<(i%2?124:33)||x>(i%2?132:39.8)))return json(res,400,{error:'출발지와 목적지를 확인해 주세요.'});
-  try{return json(res,200,await fetchRoutes({apiKey:config.KAKAO_REST_API_KEY,origin:{lat:values[0],lon:values[1]},destination:{lat:values[2],lon:values[3]},departureTime:url.searchParams.get('departureTime')||null,priority:url.searchParams.get('priority')||'RECOMMEND'}))}catch(e){return json(res,502,{error:/^KAKAO_/.test(e.message)?e.message:'경로를 조회하지 못했습니다.'})}
+  try{const departure=url.searchParams.get('departureTime')||null,result=await fetchRoutes({apiKey:config.KAKAO_REST_API_KEY,origin:{lat:values[0],lon:values[1]},destination:{lat:values[2],lon:values[3]},departureTime:departure,priority:url.searchParams.get('priority')||'RECOMMEND'});recordActivity(req,'route','kakao',values,departure,result);return json(res,200,result)}catch(e){return json(res,502,{error:/^KAKAO_/.test(e.message)?e.message:'경로를 조회하지 못했습니다.'})}
  }
  if(req.method==='GET'&&url.pathname==='/api/places'){
   const query=(url.searchParams.get('q')||'').trim();

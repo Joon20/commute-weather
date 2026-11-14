@@ -28,3 +28,10 @@ test('실패 응답과 빈 응답을 날씨로 변환하지 않는다', () => {
 test('네트워크 예외에 포함된 키나 URL을 외부로 노출하지 않는다', async () => {
   await assert.rejects(fetchKma({ serviceKey: 'test-secret', grid: { nx: 60, ny: 127 }, fetchImpl: async () => { throw new Error('https://example.test?serviceKey=test-secret'); } }), { message: 'KMA_NETWORK_ERROR' });
 });
+
+
+test('습도 0과 미제공을 구분한다', () => {
+  const r = normalizeKma(payload([item('REH', '0'), item('TMP', '3', '1000')]), { grid: { nx: 60, ny: 127 } });
+  assert.equal(r.forecasts[0].humidityPercent, 0);
+  assert.equal(r.forecasts[1].humidityPercent, null);
+});

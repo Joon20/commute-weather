@@ -48,7 +48,7 @@ export function normalizeKma(payload, { grid, fetchedAt = new Date().toISOString
         validAt, resolutionMinutes: 60,
         skyCode: values.SKY ?? null, precipitationType: values.PTY ?? null,
         precipitationProbabilityPercent: probability,
-        temperatureC: numberOrNull(values.TMP), windSpeedMps: numberOrNull(values.WSD),
+        temperatureC: numberOrNull(values.TMP), humidityPercent: numberOrNull(values.REH), windSpeedMps: numberOrNull(values.WSD),
         precipitationAmountText: values.PCP ?? null,
         commentary: {
           kind: 'app_generated_from_data',

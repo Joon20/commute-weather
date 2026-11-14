@@ -9,6 +9,7 @@ export function normalizeOpenWeather(payload, { location, fetchedAt = new Date()
         validAt: valid.toISOString(), resolutionMinutes: 180,
         precipitationProbabilityPercent: Number.isFinite(item.pop) ? Math.round(item.pop * 100) : null,
         temperatureC: Number.isFinite(item.main?.temp) ? item.main.temp : null,
+        humidityPercent: Number.isFinite(item.main?.humidity) ? item.main.humidity : null,
         precipitationAmountText: Number(item.rain?.['3h'] || 0) > 0 ? `${item.rain['3h']} mm / 3시간` : null,
         providerDescription: item.weather?.[0]?.description ?? null,
         iconCode: /^(01|02|03|04|09|10|11|13|50)[dn]$/.test(item.weather?.[0]?.icon ?? '') ? item.weather[0].icon : null,
