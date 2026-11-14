@@ -311,3 +311,4 @@ body[data-view="traffic"] .intro h2{margin:0;font-size:19px;line-height:1.4;font
 .tiles .score-world .bar-fill{background:linear-gradient(165deg,#fafffc 0%,#e9f5ed 58%,#cee4d9 100%)}
 
 .calendar-download{display:block;margin:9px auto 0;padding:6px 10px;border:0;background:transparent;color:#a85b2c;font-family:inherit;font-size:12px;font-weight:500;line-height:1.5;cursor:pointer}.calendar-help{margin-top:12px;color:#726b66;font-size:12px;line-height:1.65}.calendar-help summary{cursor:pointer;color:#a85b2c;list-style-position:inside}.calendar-help p{margin:10px 0 0}.calendar-help strong{display:block;color:#554e49;font-weight:600}
+.app-nav a span,.bottom-nav a span{white-space:nowrap}
