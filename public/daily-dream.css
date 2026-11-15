@@ -1,0 +1,247 @@
+/* Daily view: soft atmosphere, opaque colour fields and readable type. */
+:root{--base:#846c80;--one:#c79aaa;--two:#917897;--three:#d5acb5}
+.daily-dream{color:#fff;background:var(--base)}
+.daily-dream .ambient{background:var(--base)}
+.daily-dream .ambient::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 45% at 85% 17%,#f0a3b91a,transparent 70%),radial-gradient(ellipse 95% 38% at 12% 79%,#a6a7d51c,transparent 75%)}
+.daily-dream .orb{opacity:.58;filter:blur(75px)}
+.daily-dream .page{color:#fff}
+.daily-dream .brand{color:#fff;font-weight:500}
+.daily-dream .location{background:#393041b8;color:#fff;font-weight:500}
+.daily-dream .hero{padding-top:38px;padding-bottom:32px}
+.daily-dream .hero .date{color:#ffffffe0;font-size:12px;letter-spacing:.01em}
+.daily-dream .hero-emoji{filter:drop-shadow(0 8px 15px #33253736)}
+.daily-dream .hero-temperature{color:#fff;text-shadow:0 4px 24px #35253b30}
+.daily-dream .hero h2{color:#fff;font-weight:500;line-height:1.5;word-break:keep-all}
+.daily-dream .hero-description{color:#ffffffe0}
+.daily-dream .score-comparison{color:#fff;font-weight:500}
+.daily-dream .share-score{border:1px solid #ffffff70;background:#332b4199;color:#fff;font-weight:500;box-shadow:none}
+.daily-dream .share-score:hover{background:#393047}
+.daily-dream .letter-button{border:0;border-radius:20px;background:linear-gradient(115deg,#765b76,#a8758b);color:#fff;box-shadow:0 8px 24px #251c321d;backdrop-filter:none;-webkit-backdrop-filter:none}
+.daily-dream .letter-copy strong{color:#fff;font-weight:500}
+.daily-dream .letter-copy span{color:#ffffffd9}
+.daily-dream .letter-icon{background:#f5e6e8;color:#514251}
+.daily-dream .letter-icon svg path:last-child{stroke:#ba7f91}
+.daily-dream .tiles .tile-bar{border:0;border-radius:20px;background:#51475d;box-shadow:0 8px 24px #251c3226;backdrop-filter:none;-webkit-backdrop-filter:none}
+.daily-dream .tiles .score-weather .bar-fill{background:radial-gradient(ellipse at 85% 90%,#dfa5a9 0%,transparent 65%),linear-gradient(135deg,#8c637b,#bf8d9c)}
+.daily-dream .tiles .traffic .bar-fill{background:radial-gradient(ellipse at 75% 85%,#85a5d1 0%,transparent 60%),linear-gradient(135deg,#465679,#6b8abb)}
+.daily-dream .tiles .score-fortune .bar-fill{background:radial-gradient(ellipse at 50% 85%,#d497b6 0%,transparent 65%),linear-gradient(155deg,#795d84,#ad7aa4)}
+.daily-dream .tiles .score-world .bar-fill{background:radial-gradient(ellipse at 55% 85%,#9bc2b4 0%,transparent 65%),linear-gradient(155deg,#4e6e76,#79a49c)}
+.daily-dream .tiles .tile-bar .bar-title,.daily-dream .tiles .tile-bar.is-empty .bar-title{color:#fff;text-shadow:0 1px 3px #221a2b66;font-weight:500}
+.daily-dream .tiles .score-comment,.daily-dream .tiles .tile-bar.is-empty .score-comment{color:#ffffffe6;text-shadow:0 1px 3px #221a2b66}
+.daily-dream .tiles .bar-number,.daily-dream .tiles .tile-bar.is-empty .bar-number{color:#fff;text-shadow:0 1px 4px #221a2b66}
+.daily-dream .tiles .bar-icon,.daily-dream .tiles .score-weather .bar-icon,.daily-dream .tiles .traffic .bar-icon{background:#ffffff36}
+.daily-dream .tiles .connect-icon{background:#ffffff3d;color:#fff}
+.daily-dream .tiles .connect-icon::before,.daily-dream .tiles .connect-icon::after{background:#fff}
+.daily-dream .app-nav{background:#393149f2;border-color:#ffffff29;box-shadow:0 -7px 26px #231b2c26}
+.daily-dream .app-nav a{color:#e9e3f0}
+.daily-dream .app-nav a[aria-current]{background:#ffffff25;color:#fff}
+.daily-dream .app-nav a[aria-current] svg{color:#f3c5c4}
+.daily-dream #detail-dialog .sheet,.daily-dream #share-dialog .sheet{background:#504357f7;box-shadow:0 -12px 40px #231a2f4d}
+.daily-dream .hero-emoji.is-sunny::before{background:radial-gradient(circle,#ffe7a07a,#f5bbac38 43%,transparent 72%)}
+@media(max-width:350px){.daily-dream .hero-description{font-size:10px;letter-spacing:-.06em}.daily-dream .letter-button{padding:13px}.daily-dream .letter-copy strong{font-size:13px}}
+
+/* Staggered cards create a gentle, asymmetric rhythm without changing reading order. */
+.daily-dream .tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:134px 56px 134px 112px;gap:10px}
+.daily-dream .tiles .tile-bar{grid-column:auto;height:auto;min-width:0;align-self:stretch;margin:0}
+.daily-dream .tiles .score-weather{grid-column:1;grid-row:1}
+.daily-dream .tiles .traffic{grid-column:2;grid-row:1 / 3}
+.daily-dream .tiles .score-fortune{grid-column:1;grid-row:2 / 4}
+.daily-dream .tiles .score-world{grid-column:2;grid-row:3}
+.daily-dream .tiles .health-connect{grid-column:1;grid-row:4}
+.daily-dream .tiles .busy-connect{grid-column:2;grid-row:4}
+.daily-dream .tiles .score-weather .bar-title,.daily-dream .tiles .traffic .bar-title{margin:16px 14px 0}
+.daily-dream .tiles .score-fortune .bar-title,.daily-dream .tiles .score-world .bar-title,.daily-dream .tiles .health-connect .bar-title,.daily-dream .tiles .busy-connect .bar-title{margin-top:16px}
+.daily-dream .tiles .score-fortune .bar-content{top:auto;bottom:18px;height:auto;flex-direction:row;padding:0 16px;align-items:center}
+.daily-dream .tiles .score-world .bar-content{top:auto;bottom:15px;height:auto;flex-direction:row;padding:0 16px;align-items:center}
+.daily-dream .tiles .traffic .bar-fill{width:100%;height:var(--fill);right:0;top:auto;bottom:0}
+.daily-dream .tiles .health-connect .connect-content,.daily-dream .tiles .busy-connect .connect-content{inset:40px 0 0}
+.daily-dream .app-nav{backdrop-filter:none;-webkit-backdrop-filter:none}
+@keyframes daily-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.daily-dream .hero,.daily-dream .letter-button,.daily-dream .tiles .tile-bar{animation:daily-arrive 600ms cubic-bezier(.2,.7,.2,1) backwards}
+.daily-dream .letter-button{animation-delay:100ms}
+.daily-dream .smalltalk-button{animation-delay:160ms}
+.daily-dream .tiles .tile-bar:nth-child(1){animation-delay:200ms}
+.daily-dream .tiles .tile-bar:nth-child(2){animation-delay:250ms}
+.daily-dream .tiles .tile-bar:nth-child(3){animation-delay:300ms}
+.daily-dream .tiles .tile-bar:nth-child(4){animation-delay:350ms}
+.daily-dream .tiles .tile-bar:nth-child(5){animation-delay:400ms}
+.daily-dream .tiles .tile-bar:nth-child(6){animation-delay:450ms}
+@media(max-width:350px){.daily-dream .tiles{grid-template-rows:126px 50px 126px 104px}.daily-dream .tiles .score-weather .bar-title,.daily-dream .tiles .traffic .bar-title{margin:14px 10px 0}.daily-dream .tiles .score-fortune .bar-content,.daily-dream .tiles .score-world .bar-content{padding:0 12px}}
+@media(prefers-reduced-motion:reduce){.daily-dream .hero,.daily-dream .letter-button,.daily-dream .tiles .tile-bar{animation:none}}
+
+.daily-dream .tiles .tile-bar .bar-title{align-self:flex-start;margin:16px 14px 0;text-align:left;font-size:12px}
+@media(max-width:350px){.daily-dream .tiles .tile-bar .bar-title{margin:14px 10px 0;font-size:11px}}
+
+.daily-dream .tiles .health-connect{background:linear-gradient(145deg,#6a5b79,#967b9c)}
+.daily-dream .tiles .busy-connect{background:linear-gradient(145deg,#795d73,#aa8191)}
+.daily-dream .hero .date,.daily-dream .hero h2,.daily-dream .hero-description,.daily-dream .score-comparison{text-shadow:0 1px 8px #2a1b3466}
+
+/* A lighter, atmospheric palette keeps content legible without glass effects. */
+:root{--base:#e1cadb;--one:#f2d9dc;--two:#d5c3e4;--three:#f4dfde}
+.daily-dream,.daily-dream .page,.daily-dream .brand{color:#493c51}
+.daily-dream .location{background:#fff9;color:#524353}
+.daily-dream .hero .date,.daily-dream .hero-description{color:#65546a}
+.daily-dream .hero-temperature,.daily-dream .hero h2,.daily-dream .score-comparison{color:#493a50}
+.daily-dream .hero .date,.daily-dream .hero h2,.daily-dream .hero-description,.daily-dream .score-comparison,.daily-dream .hero-temperature{text-shadow:none}
+.daily-dream .share-score{border:1px solid #7b627d66;background:#fff6;color:#58465a}
+.daily-dream .share-score:hover{background:#fffa}
+.daily-dream .letter-button{background:linear-gradient(115deg,#f8e7ee,#e8d7e9);color:#514257;box-shadow:0 8px 24px #8e6c8620}
+.daily-dream .letter-copy strong{color:#493b50}
+.daily-dream .letter-copy span{color:#716276}
+.daily-dream .letter-icon{background:#fff9;color:#75536b}
+.daily-dream .tiles .tile-bar{background:#e8dce9;box-shadow:0 7px 22px #91718d25}
+.daily-dream .tiles .score-weather .bar-fill{background:radial-gradient(ellipse at 15% 10%,#fff8 0%,transparent 55%),radial-gradient(ellipse at 85% 90%,#f7a8a8 0%,transparent 68%),linear-gradient(135deg,#f8d0c7,#f2aeb6)}
+.daily-dream .tiles .traffic .bar-fill{background:radial-gradient(ellipse at 85% 12%,#fff9 0%,transparent 60%),radial-gradient(ellipse at 25% 95%,#9dbde6 0%,transparent 65%),linear-gradient(135deg,#d2e4f7,#a8c8ec)}
+.daily-dream .tiles .score-fortune .bar-fill{background:radial-gradient(ellipse at 15% 15%,#fff9 0%,transparent 55%),radial-gradient(ellipse at 85% 85%,#d5a3dc 0%,transparent 65%),linear-gradient(145deg,#ead6f0,#ddbee8)}
+.daily-dream .tiles .score-world .bar-fill{background:radial-gradient(ellipse at 80% 10%,#fff9 0%,transparent 58%),radial-gradient(ellipse at 10% 90%,#9dcebf 0%,transparent 65%),linear-gradient(145deg,#d8eee3,#aedbcf)}
+.daily-dream .tiles .health-connect{background:radial-gradient(ellipse at 85% 5%,#fff9,transparent 55%),linear-gradient(135deg,#ebdeef,#d7c8e5)}
+.daily-dream .tiles .busy-connect{background:radial-gradient(ellipse at 80% 5%,#fff9,transparent 55%),linear-gradient(135deg,#f5dedf,#e8cbd6)}
+.daily-dream .tiles .tile-bar .bar-title,.daily-dream .tiles .tile-bar.is-empty .bar-title,.daily-dream .tiles .bar-number,.daily-dream .tiles .tile-bar.is-empty .bar-number{color:#493b50;text-shadow:none}
+.daily-dream .tiles .score-comment,.daily-dream .tiles .tile-bar.is-empty .score-comment{color:#5c4e60;text-shadow:none}
+.daily-dream .tiles .bar-icon,.daily-dream .tiles .score-weather .bar-icon,.daily-dream .tiles .traffic .bar-icon{background:#ffffff85}
+.daily-dream .tiles .connect-icon{background:#fff9;color:#69586d}
+.daily-dream .tiles .connect-icon::before,.daily-dream .tiles .connect-icon::after{background:#69586d}
+.daily-dream .tiles .tile-bar::after{content:"";position:absolute;right:-20px;bottom:-35px;width:115px;height:115px;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#ffffff4a,transparent 67%);z-index:0}
+.daily-dream .tiles .bar-content,.daily-dream .tiles .connect-content{z-index:1}
+
+/* Distinct colour stories make each signal recognisable at a glance. */
+.daily-dream .tiles .score-weather{background:#f7e1e0}
+.daily-dream .tiles .traffic{background:#dbe9f7}
+.daily-dream .tiles .score-fortune{background:#efdcf0}
+.daily-dream .tiles .score-world{background:#def0e7}
+.daily-dream .tiles .score-weather .bar-fill{background:radial-gradient(ellipse at 12% 5%,#fff5d1dd,transparent 55%),radial-gradient(ellipse at 90% 100%,#f486a7 0%,transparent 70%),linear-gradient(135deg,#ffd090,#f5a5a6)}
+.daily-dream .tiles .traffic .bar-fill{background:radial-gradient(ellipse at 80% 10%,#d9fcffe0,transparent 57%),radial-gradient(ellipse at 16% 95%,#679fe8 0%,transparent 70%),linear-gradient(145deg,#a9d9f4,#81bbeb)}
+.daily-dream .tiles .score-fortune .bar-fill{background:radial-gradient(ellipse at 18% 10%,#ffe4f8dc,transparent 53%),radial-gradient(ellipse at 85% 95%,#bd84df 0%,transparent 69%),linear-gradient(150deg,#f3a5d8,#dc9ee4)}
+.daily-dream .tiles .score-world .bar-fill{background:radial-gradient(ellipse at 83% 12%,#eefff4df,transparent 55%),radial-gradient(ellipse at 8% 100%,#70c5ac 0%,transparent 68%),linear-gradient(145deg,#bceac8,#94d8c8)}
+.daily-dream .tiles .health-connect{background:radial-gradient(ellipse at 80% 5%,#f7f2ffde,transparent 58%),linear-gradient(135deg,#d7c8f4,#bfcff0)}
+.daily-dream .tiles .busy-connect{background:radial-gradient(ellipse at 85% 8%,#fff4dddf,transparent 55%),linear-gradient(135deg,#ffd8b6,#f4b9c8)}
+
+/* Reference colour pairs, with the score visible as a soft light overlay. */
+.daily-dream .tiles .score-weather{background:linear-gradient(135deg,#ffc145,#ec368d)}
+.daily-dream .tiles .traffic{background:linear-gradient(135deg,#007cbe,#fff7ae)}
+.daily-dream .tiles .score-fortune{background:linear-gradient(135deg,#f1fec6,#a882dd)}
+.daily-dream .tiles .score-world{background:linear-gradient(135deg,#db5375,#b3ffb3)}
+.daily-dream .tiles .health-connect{background:linear-gradient(135deg,#02c3bd,#4e148c)}
+.daily-dream .tiles .busy-connect{background:linear-gradient(135deg,#629460,#f4d35e)}
+.daily-dream .tiles .score-weather .bar-fill,.daily-dream .tiles .traffic .bar-fill,.daily-dream .tiles .score-fortune .bar-fill,.daily-dream .tiles .score-world .bar-fill{background:linear-gradient(145deg,#ffffff38,#ffffff10)}
+.daily-dream .tiles .traffic .bar-title,.daily-dream .tiles .traffic .bar-number,.daily-dream .tiles .traffic .score-comment,.daily-dream .tiles .health-connect .bar-title{color:#fff;text-shadow:0 1px 5px #21365d99}
+.daily-dream .tiles .health-connect .connect-icon{background:#ffffff66}
+.daily-dream .tiles .tile-art{opacity:.78}
+
+/* The neutral remainder makes the coloured portion readable as a score. */
+.daily-dream .tiles .score-weather,.daily-dream .tiles .traffic,.daily-dream .tiles .score-fortune,.daily-dream .tiles .score-world{background:#f6f3f5c9}
+.daily-dream .tiles .bar-fill{overflow:hidden}
+.daily-dream .tiles .score-weather .bar-fill{background:linear-gradient(135deg,#ffc145,#ec368d)}
+.daily-dream .tiles .traffic .bar-fill{background:linear-gradient(135deg,#007cbe,#fff7ae)}
+.daily-dream .tiles .score-fortune .bar-fill{background:linear-gradient(135deg,#f1fec6,#a882dd)}
+.daily-dream .tiles .score-world .bar-fill{background:linear-gradient(135deg,#db5375,#b3ffb3)}
+.daily-dream .tiles .traffic .bar-title,.daily-dream .tiles .traffic .bar-number,.daily-dream .tiles .traffic .score-comment{color:#493b50;text-shadow:none}
+
+/* Daily-only glass surfaces with compact, asymmetric cards. */
+.daily-dream .tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:112px 50px 112px 90px;gap:10px}
+.daily-dream .tiles .score-weather{grid-column:1;grid-row:1 / 3}
+.daily-dream .tiles .traffic{grid-column:2;grid-row:1}
+.daily-dream .tiles .score-fortune{grid-column:1;grid-row:3}
+.daily-dream .tiles .score-world{grid-column:2;grid-row:2 / 4}
+.daily-dream .tiles .health-connect{grid-column:1;grid-row:4}
+.daily-dream .tiles .busy-connect{grid-column:2;grid-row:4}
+.daily-dream .tiles .tile-bar{height:auto;isolation:isolate;border:0;border-radius:21px;background:linear-gradient(145deg,#ffffff8c,#ffffff38);box-shadow:0 12px 28px #70557138,0 3px 8px #755d7624;backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%)}
+.daily-dream .tiles .score-weather .bar-fill{background:linear-gradient(135deg,#ffc145,#ec368d)}
+.daily-dream .tiles .traffic .bar-fill{background:linear-gradient(135deg,#007cbe,#fff7ae)}
+.daily-dream .tiles .score-fortune .bar-fill{background:linear-gradient(135deg,#f1fec6,#a882dd)}
+.daily-dream .tiles .score-world .bar-fill{background:linear-gradient(135deg,#db5375,#b3ffb3)}
+.daily-dream .tiles .bar-fill{box-shadow:none}
+.daily-dream .tiles .health-connect,.daily-dream .tiles .busy-connect{background:linear-gradient(145deg,#ffffff70,#ffffff26)}
+.daily-dream .tiles .tile-bar .bar-title,.daily-dream .tiles .tile-bar.is-empty .bar-title,.daily-dream .tiles .tile-bar .bar-number,.daily-dream .tiles .tile-bar.is-empty .bar-number{color:#493b50;text-shadow:none}
+.daily-dream .tiles .tile-bar .score-comment,.daily-dream .tiles .tile-bar.is-empty .score-comment{color:#5c4e60;text-shadow:none}
+.daily-dream .tiles .health-connect .connect-icon,.daily-dream .tiles .busy-connect .connect-icon{background:#ffffff83;color:#69586d;box-shadow:none}
+.daily-dream .tiles .health-connect .connect-content,.daily-dream .tiles .busy-connect .connect-content{inset:32px 0 0}
+.daily-dream .tiles .tile-bar .bar-title{margin:14px 14px 0}
+.daily-dream .tiles .score-fortune .bar-content,.daily-dream .tiles .score-world .bar-content{top:auto;bottom:13px;height:auto;flex-direction:row;padding:0 14px;align-items:center}
+.daily-dream .letter-button{background:linear-gradient(135deg,#ffffff7a,#ffffff3d);box-shadow:0 10px 24px #70557130,0 2px 7px #755d761c;backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%)}
+@media(max-width:350px){.daily-dream .tiles{grid-template-rows:104px 48px 104px 84px;gap:8px}.daily-dream .tiles .tile-bar .bar-title{margin:12px 10px 0}.daily-dream .tiles .score-fortune .bar-content,.daily-dream .tiles .score-world .bar-content{bottom:11px;padding:0 10px}}
+/* Keep the short traffic details readable across the blue-to-yellow fill. */
+.daily-dream .tiles .traffic .score-comment{color:#202331;text-shadow:0 1px 3px #ffffffc9}
+.daily-dream .tiles .traffic .bar-number{color:#252335;text-shadow:0 1px 3px #ffffff70}
+
+/* Liquid gauges rise from the bottom; the softened surface lets the glass show through. */
+.daily-dream .tiles .tile-bar .bar-fill{top:auto;right:0;bottom:0;left:0;width:100%;height:var(--fill);overflow:hidden;border-radius:45% 55% 0 0 / 9px 9px 0 0;box-shadow:none;transition:height 1.7s cubic-bezier(.22,.7,.22,1);will-change:height}
+.daily-dream .tiles .score-weather .bar-fill{background:linear-gradient(180deg,#ffc14500 0%,#ffc1459e 10%,#ffc145ce 38%,#ec368dce 100%)}
+.daily-dream .tiles .traffic .bar-fill{background:linear-gradient(180deg,#fff7ae00 0%,#fff7ae9e 10%,#8bd4d7cb 45%,#007cbed1 100%)}
+.daily-dream .tiles .score-fortune .bar-fill{background:linear-gradient(180deg,#f1fec600 0%,#f1fec6aa 10%,#d9c9e9d4 42%,#a882ddcf 100%)}
+.daily-dream .tiles .score-world .bar-fill{background:linear-gradient(180deg,#b3ffb300 0%,#b3ffb3a8 10%,#c4cfa3cf 48%,#db5375ce 100%)}
+.daily-dream .tiles .bar-fill::before{content:"";position:absolute;top:2px;left:-15%;width:130%;height:20px;border-radius:50%;background:linear-gradient(180deg,#ffffff48,#ffffff0a 70%,transparent);filter:blur(3px);pointer-events:none;animation:liquid-surface 7s ease-in-out infinite alternate}
+.daily-dream .tiles .bar-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#ffffff35,transparent 46%,#ffffff10);pointer-events:none}
+@keyframes liquid-surface{from{transform:translateX(-3%) scaleY(.7)}to{transform:translateX(3%) scaleY(1.1)}}
+.daily-dream .tiles .health-connect,.daily-dream .tiles .busy-connect{background:linear-gradient(145deg,#dedee2c7,#c8c9d0a6)}
+.daily-dream .tiles .health-connect .connect-icon,.daily-dream .tiles .busy-connect .connect-icon{background:#f4f4f5b3;color:#6b6c76}
+.daily-dream .tiles .health-connect .connect-icon::before,.daily-dream .tiles .health-connect .connect-icon::after,.daily-dream .tiles .busy-connect .connect-icon::before,.daily-dream .tiles .busy-connect .connect-icon::after{background:#6b6c76}
+@media(prefers-reduced-motion:reduce){.daily-dream .tiles .tile-bar .bar-fill{transition:none;will-change:auto}.daily-dream .tiles .bar-fill::before{animation:none}}
+
+/* Small supporting details stay aligned with the compact score tiles. */
+.daily-dream .tiles .score-fortune .score-comment,.daily-dream .tiles .score-world .score-comment{align-self:stretch;margin:5px 14px 0;text-align:left;white-space:pre-line;overflow:hidden;font-size:10px;line-height:1.3;letter-spacing:-.03em}
+.daily-dream .tiles .score-fortune .score-comment{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.6em;overflow-wrap:anywhere}
+.daily-dream .tiles .score-world .score-comment{display:block;max-height:3.9em}
+@media(max-width:350px){.daily-dream .tiles .score-fortune .score-comment,.daily-dream .tiles .score-world .score-comment{margin:4px 10px 0;font-size:9px}}
+
+.daily-dream .brand,.daily-dream .hero .date,.daily-dream .hero-temperature,.daily-dream .hero h2,.daily-dream .hero-description,.daily-dream .score-comparison{transition:color 1.4s ease}
+.daily-dream.mood-dark .brand,.daily-dream.mood-dark .hero-temperature,.daily-dream.mood-dark .hero h2,.daily-dream.mood-dark .score-comparison{color:#fff;text-shadow:0 2px 14px #11192b55}
+.daily-dream.mood-dark .hero .date,.daily-dream.mood-dark .hero-description{color:#f4f1f9;text-shadow:0 2px 12px #11192b66}
+.daily-dream.mood-dark .share-score{background:#e9e7f129;border-color:#ffffff85;color:#fff}
+.daily-dream.mood-dark .location{background:#f6f4f4d9;color:#393345}
+.daily-dream.mood-dark .letter-button{background:linear-gradient(135deg,#f8f5fbe8,#e7e2efdf)}
+.daily-dream.mood-dark .tiles .tile-bar{background:linear-gradient(145deg,#f8f6faed,#eae8efdf)}
+.daily-dream.mood-dark .tiles .health-connect,.daily-dream.mood-dark .tiles .busy-connect{background:linear-gradient(145deg,#dedee5ed,#c6c9d1df)}
+@media(prefers-reduced-motion:reduce){.daily-dream .orb{animation:none;transition:none}.daily-dream .brand,.daily-dream .hero .date,.daily-dream .hero-temperature,.daily-dream .hero h2,.daily-dream .hero-description,.daily-dream .score-comparison{transition:none}}
+/* Deep ink keeps the light side of the palette legible around its transition. */
+.daily-dream .brand,.daily-dream .hero-temperature,.daily-dream .hero h2,.daily-dream .score-comparison{color:#302437}
+.daily-dream .hero .date,.daily-dream .hero-description{color:#382c40}
+
+/* Wider, faster movement keeps the drifting light perceptible in a few seconds. */
+.daily-dream .orb{width:clamp(320px,78vmax,900px);height:clamp(320px,78vmax,900px);filter:blur(48px);opacity:.86;transition:background-color 2s ease}
+.daily-dream .orb-one{top:-34%;left:-48%;animation:ambient-current-one 18s ease-in-out infinite}
+.daily-dream .orb-two{top:5%;right:-50%;left:auto;animation:ambient-current-two 23s ease-in-out infinite}
+.daily-dream .orb-three{bottom:-38%;left:-28%;animation:ambient-current-three 28s ease-in-out infinite}
+@keyframes ambient-current-one{0%,100%{transform:translate3d(-20%,-4%,0) scale(1)}25%{transform:translate3d(38%,24%,0) scale(1.12)}50%{transform:translate3d(62%,4%,0) scale(1.16)}75%{transform:translate3d(10%,-25%,0) scale(1.06)}}
+@keyframes ambient-current-two{0%,100%{transform:translate3d(12%,-14%,0) scale(1)}25%{transform:translate3d(-40%,8%,0) scale(1.12)}50%{transform:translate3d(-58%,28%,0) scale(1.06)}75%{transform:translate3d(-10%,12%,0) scale(1.14)}}
+@keyframes ambient-current-three{0%,100%{transform:translate3d(-12%,8%,0) scale(1)}25%{transform:translate3d(32%,-34%,0) scale(1.1)}50%{transform:translate3d(60%,-20%,0) scale(1.15)}75%{transform:translate3d(22%,18%,0) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.daily-dream .orb{animation:none;transition:none}}
+
+/* Let the moving atmosphere show through the daily surfaces. */
+.daily-dream .letter-button,.daily-dream .tiles .tile-bar{
+  background:linear-gradient(145deg,#ffffff70,#ffffff38);
+  box-shadow:inset 0 1px 0 #ffffff42,0 12px 30px #49324a30,0 3px 9px #49324a1c;
+  backdrop-filter:blur(14px) saturate(135%);
+  -webkit-backdrop-filter:blur(14px) saturate(135%);
+}
+.daily-dream .tiles .health-connect,.daily-dream .tiles .busy-connect{
+  background:linear-gradient(145deg,#d9d9df8c,#bfc0ca70);
+}
+.daily-dream .letter-copy strong,.daily-dream .tiles .tile-bar .bar-title,.daily-dream .tiles .tile-bar .bar-number{color:#342c3b}
+.daily-dream .letter-copy span,.daily-dream .tiles .tile-bar .score-comment{color:#473c4d}
+.daily-dream.mood-dark .letter-button,.daily-dream.mood-dark .tiles .tile-bar{
+  background:linear-gradient(145deg,#f8f6fbbb,#eae8efaa);
+}
+.daily-dream.mood-dark .tiles .health-connect,.daily-dream.mood-dark .tiles .busy-connect{
+  background:linear-gradient(145deg,#dedee5b8,#c6c9d1aa);
+}
+
+/* The liquid surface gently rocks while its score-controlled height stays fixed. */
+.daily-dream .tiles .tile-bar .bar-fill{
+  /* Extend below the clipped card so rocking cannot expose the bottom edge. */
+  left:-3%;right:auto;bottom:-8px;width:106%;height:calc(var(--fill) + 8px);
+  transform-origin:50% 100%;
+  animation:liquid-rock 7s ease-in-out infinite;
+  will-change:height,transform;
+}
+.daily-dream .tiles .tile-bar.is-empty .bar-fill{height:0;animation:none}
+.daily-dream .tiles .traffic .bar-fill{animation-duration:8.2s;animation-delay:-2s}
+.daily-dream .tiles .score-fortune .bar-fill{animation-duration:7.7s;animation-delay:-3.6s}
+.daily-dream .tiles .score-world .bar-fill{animation-duration:8.6s;animation-delay:-5.1s}
+@keyframes liquid-rock{
+  0%,100%{transform:skewY(-1.2deg);border-radius:43% 57% 0 0 / 9px 11px 0 0}
+ 50%{transform:skewY(1.2deg);border-radius:57% 43% 0 0 / 11px 9px 0 0}
+}
+@media(prefers-reduced-motion:reduce){
+  .daily-dream .tiles .tile-bar .bar-fill{animation:none;will-change:auto}
+}
