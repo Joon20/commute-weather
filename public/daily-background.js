@@ -39,6 +39,3 @@ export function paintShareBackground(ctx,width,height,score){
  background.addColorStop(1,blend(colors[2],'#fffafa',mix));
  ctx.fillStyle=background;ctx.fillRect(0,0,width,height);
 }
-
-// Preview controls are restricted to loopback development pages.
-export function isLocalPreviewOrigin(hostname,protocol){return ['localhost','127.0.0.1','[::1]','::1'].includes(hostname)&&['http:','https:'].includes(protocol)}

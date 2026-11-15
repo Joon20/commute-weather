@@ -1,4 +1,4 @@
-/* This stylesheet is loaded only on a loopback development origin. */
+/* Floating mood preview for the daily page. */
 .dev-mood-preview{position:fixed;right:max(12px,calc((100vw - 430px)/2 + 12px));bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:90;color:#3f3348;font-family:'Noto Sans KR',sans-serif;font-size:12px;display:flex;align-items:flex-end;flex-direction:column;gap:8px}
 .dev-mood-toggle{border:0;border-radius:999px;background:#33283eef;color:#fff;font:500 12px/1.2 'Noto Sans KR',sans-serif;padding:10px 14px;box-shadow:0 7px 22px #1e172c40;cursor:pointer}
 .dev-mood-panel{width:min(260px,calc(100vw - 32px));padding:16px;border-radius:18px;background:#f9f7fbee;box-shadow:0 12px 32px #1d172d42;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
@@ -10,3 +10,6 @@
 .dev-mood-options button{min-height:34px;border:0;border-radius:10px;background:#eae5ed;color:#514458;font:500 11px 'Noto Sans KR',sans-serif;cursor:pointer}
 .dev-mood-options button[aria-pressed="true"]{background:#5d4b68;color:white}
 .dev-mood-preview button:focus-visible{outline:2px solid #d24e9b;outline-offset:2px}
+
+.mood-preview-note{display:inline-block;margin:12px 0 -12px;padding:5px 10px;border-radius:999px;background:#ffffffb8;color:#3d3044;font-size:11px;line-height:1.3}
+.mood-preview-note[hidden]{display:none}
