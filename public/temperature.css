@@ -61,3 +61,8 @@ dialog[open] .sheet{animation:sheet-gentle 220ms ease-out both}dialog[open]::bac
 .world-sentiment-hint{margin:-3px 0 10px;color:#ffffffb8;font-size:11px;line-height:1.5;word-break:keep-all}.world-sentiment-more{display:block;margin:8px auto 0;padding:7px 10px;border:0;background:transparent;color:#ffffffd9;font:500 12px/1.4 'Noto Sans KR',sans-serif;cursor:pointer}.world-sentiment-more:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
 
 .letter-content p{white-space:pre-line}.letter-tip{display:flex;flex-direction:column;gap:5px;margin-top:20px;padding:14px 16px;border-radius:14px;background:#ffffff14;color:#f6edf5;font-size:12px;line-height:1.6;word-break:keep-all}.letter-tip strong{font-size:11px;color:#ffd5ae;font-weight:600}
+
+/* Source attribution follows the weather comparison typography. */
+.provider .detail-row:last-of-type{border-bottom:0}
+.provider .provider-credit{display:block;padding:8px 0 12px;color:#e2dbe8;font-size:11px;font-weight:400;line-height:1.55;letter-spacing:0;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#bdb1c5;text-underline-offset:3px}
+.provider .provider-credit:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:2px}

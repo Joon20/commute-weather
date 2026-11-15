@@ -39,5 +39,5 @@ export async function fetchOpenWeatherCurrent({apiKey, lat, lon, fetchImpl = fet
   if (!response.ok) throw new Error('OPENWEATHER_CURRENT_ERROR');
   const data = await response.json();
   if (!Number.isFinite(data.main?.temp) || !Number.isFinite(data.dt)) throw new Error('OPENWEATHER_CURRENT_MISSING');
-  return {temperatureC:data.main.temp, observedAt:new Date(data.dt*1000).toISOString()};
+  return {temperatureC:data.main.temp, observedAt:new Date(data.dt*1000).toISOString(), iconCode:/^(01|02|03|04|09|10|11|13|50)[dn]$/.test(data.weather?.[0]?.icon??'')?data.weather[0].icon:null, providerDescription:data.weather?.[0]?.description??null};
 }

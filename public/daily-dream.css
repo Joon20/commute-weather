@@ -155,7 +155,7 @@
 .daily-dream .tiles .tile-bar .bar-title,.daily-dream .tiles .tile-bar.is-empty .bar-title,.daily-dream .tiles .tile-bar .bar-number,.daily-dream .tiles .tile-bar.is-empty .bar-number{color:#493b50;text-shadow:none}
 .daily-dream .tiles .tile-bar .score-comment,.daily-dream .tiles .tile-bar.is-empty .score-comment{color:#5c4e60;text-shadow:none}
 .daily-dream .tiles .health-connect .connect-icon,.daily-dream .tiles .busy-connect .connect-icon{background:#ffffff83;color:#69586d;box-shadow:none}
-.daily-dream .tiles .health-connect .connect-content,.daily-dream .tiles .busy-connect .connect-content{inset:32px 0 0}
+.daily-dream .tiles .health-connect .connect-content,.daily-dream .tiles .busy-connect .connect-content{inset:0}
 .daily-dream .tiles .tile-bar .bar-title{margin:14px 14px 0}
 .daily-dream .tiles .score-fortune .bar-content,.daily-dream .tiles .score-world .bar-content{top:auto;bottom:13px;height:auto;flex-direction:row;padding:0 14px;align-items:center}
 .daily-dream .letter-button{background:linear-gradient(135deg,#ffffff7a,#ffffff3d);box-shadow:0 10px 24px #70557130,0 2px 7px #755d761c;backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%)}
@@ -245,3 +245,12 @@
 @media(prefers-reduced-motion:reduce){
   .daily-dream .tiles .tile-bar .bar-fill{animation:none;will-change:auto}
 }
+
+/* Compact announcement directly under the header. */
+.daily-dream .update-banner,.daily-dream.mood-dark .update-banner{display:flex;align-items:center;margin:16px 0 0;border-radius:14px;background:linear-gradient(110deg,#67449c,#ad4e88);box-shadow:0 5px 15px rgba(66,35,98,.22)}
+.daily-dream .update-banner[hidden]{display:none}
+.update-banner-link{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:10px 0 10px 11px;text-decoration:none;color:#fff}
+.update-banner-icon{display:grid;place-items:center;flex:none;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.22);color:#fff;font-size:9px;line-height:1;font-weight:700;letter-spacing:.02em}
+.update-banner-copy{flex:1;min-width:0;color:#fff;font-size:12px;font-weight:500;line-height:1.4;word-break:keep-all}
+.update-banner-close{display:grid;place-items:center;flex:none;width:36px;height:44px;border:0;background:transparent;color:#fff;font-size:19px;font-weight:300;cursor:pointer}
+.update-banner-link:focus-visible,.update-banner-close:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:10px}

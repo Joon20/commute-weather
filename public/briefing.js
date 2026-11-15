@@ -21,7 +21,7 @@ export function weatherBrief(sources,temperature,now=new Date()){
   const future=(source.forecasts||[]).filter(f=>{const t=Date.parse(f.validAt);return Number.isFinite(t)&&t>=timestamp&&koreanDay(t)===today});
   const withProbability=future.filter(f=>validProbability(f.precipitationProbabilityPercent));
   const peak=withProbability.reduce((a,b)=>!a||b.precipitationProbabilityPercent>a.precipitationProbabilityPercent?b:a,null);
-  const precip=future.some(f=>['1','2','3','4'].includes(String(f.precipitationType||'0'))||/비|눈|rain|snow/i.test(f.providerDescription||'')||/^1[03]/.test(f.iconCode||''));
+  const precip=future.some(f=>['1','2','3','4'].includes(String(f.precipitationType||'0'))||f.precipitationAmountMm>0||/비|눈|rain|snow/i.test(f.providerDescription||'')||/^1[03]/.test(f.iconCode||''));
   const snow=future.some(f=>['2','3'].includes(String(f.precipitationType||'0'))||/눈|snow/i.test(f.providerDescription||'')||/^13/.test(f.iconCode||''));
   return {name:source.providerName?.replace(/\bOpenWeather(?:Map)?\b/gi,'오픈웨더'),peak,precip,snow,hasForecast:future.length>0};
  }).filter(x=>x.hasForecast);
@@ -29,10 +29,11 @@ export function weatherBrief(sources,temperature,now=new Date()){
  const parts=reports.filter(x=>x.peak).map(x=>`${x.name}${x.name==='오픈웨더'?'는':'은'} 오늘 남은 시간에 최대 ${x.peak.precipitationProbabilityPercent}%(${koreanTime(x.peak.validAt)} 예보)`);
  const conditions=parts.length?`${parts.join(', ')}로 예보해요. 최대 확률의 대상 시각은 제공처마다 다를 수 있어요.`:'오늘 남은 시간의 강수확률은 확인하지 못했어요.';
  const atRisk=reports.some(x=>x.precip||(x.peak&&x.peak.precipitationProbabilityPercent>=30));
+ const additionalRain=reports.filter(x=>x.precip&&!x.peak).map(x=>`${x.name}에서도 강수가 예보되어 있어요.`).join(' ');
  const advice=reports.some(x=>x.snow)?'눈 예보가 있으니, 나가기 전 우산을 챙겨두면 좋겠어요.':atRisk?'강수 가능성이 있어 나가기 전 우산을 챙겨두면 좋겠어요.':parts.length?'확인된 강수 가능성은 높지 않지만, 외출 전에는 최신 예보를 한 번 더 살펴봐 주세요.':'우산이 필요할지 판단하기 어려워요. 외출 전에 날씨를 다시 확인해 주세요.';
  const coverage=reports.length<2?' 현재 확인된 제공처의 자료만 반영했어요.':'';
  const clothing=outerwearAdvice(temperature);
- return `${beginning} ${conditions} ${advice}${coverage}${clothing?` 기온을 기준으로 ${clothing} 체감은 바람과 개인에 따라 달라질 수 있어요.`:''}`;
+ return `${beginning} ${conditions} ${additionalRain} ${advice}${coverage}${clothing?` 기온을 기준으로 ${clothing} 체감은 바람과 개인에 따라 달라질 수 있어요.`:''}`;
 }
 
 // 오늘 남은 예보에서 강수 가능성이 더 큰 쪽을 기준으로 간결하게 안내합니다.
@@ -44,7 +45,7 @@ export function weatherStatus(sources,now=new Date()){
  const current=primary.current?.temperatureC,forecast=(primary.forecasts||[]).find(f=>Date.parse(f.validAt)>=now.getTime())?.temperatureC;
  const temp=Number.isFinite(current)?`현재 ${Math.round(current)}°`:Number.isFinite(forecast)?`예보 ${Math.round(forecast)}°`:'기온 미확인';
  const probabilities=validToday.map(f=>f.precipitationProbabilityPercent).filter(validProbability),peak=probabilities.length?Math.max(...probabilities):null;
- const precip=validToday.some(f=>['1','2','3','4'].includes(String(f.precipitationType||'0'))||/비|눈|rain|snow/i.test(f.providerDescription||'')||/^1[03]/.test(f.iconCode||''));
+ const precip=validToday.some(f=>['1','2','3','4'].includes(String(f.precipitationType||'0'))||f.precipitationAmountMm>0||/비|눈|rain|snow/i.test(f.providerDescription||'')||/^1[03]/.test(f.iconCode||''));
  const rain=peak===null?'강수 미확인':`강수 최대 ${Math.round(peak)}%`;
  const umbrella=precip||peak>=30?'우산 챙겨요':peak===null?'우산 확인해요':'우산 걱정 적어요';
  const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'numeric',hourCycle:'h23'}).format(now));

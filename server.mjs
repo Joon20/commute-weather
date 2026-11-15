@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { fetchKma, fetchKmaCurrent } from './src/weather/kma.mjs';
 import { fetchOpenWeather, fetchOpenWeatherCurrent } from './src/weather/openweather.mjs';
+import { fetchMetNorway } from './src/weather/met-norway.mjs';
 import { chatWithWeather } from './src/chat/gemini.mjs';
 import { fetchRoutes } from './src/routes/kakao.mjs';
 import { fetchTmap } from './src/routes/tmap.mjs';
@@ -140,10 +141,10 @@ createServer(async(req,res)=>{
    const history=Array.isArray(b.history)?b.history.filter(x=>['user','model'].includes(x?.role)&&Array.isArray(x.parts)).slice(-10):[];
    const cities={서울:[37.5665,126.978,60,127],인천:[37.4563,126.7052,55,124],수원:[37.2636,127.0286,60,121],춘천:[37.8813,127.7298,73,134],대전:[36.3504,127.3845,67,100],전주:[35.8242,127.148,63,89],광주:[35.1595,126.8526,58,74],대구:[35.8714,128.6014,89,90],부산:[35.1796,129.0756,98,76],제주:[33.4996,126.5312,53,38]};
    const out=await chatWithWeather({apiKey:config.GEMINI_API_KEY,message:message.trim(),history,getForecast:async({location,dayOffset,hour})=>{
-    const place=cities[location]||[lat,lon,nx,ny],target=new Date();target.setHours(0,0,0,0);target.setDate(target.getDate()+dayOffset);target.setHours(hour);
-    const [kma,ow]=await Promise.allSettled([fetchKma({serviceKey:config.KMA_SERVICE_KEY,grid:{nx:place[2],ny:place[3]}}),fetchOpenWeather({apiKey:config.OPENWEATHER_API_KEY,lat:place[0],lon:place[1]})]);
+    const place=cities[location]||[lat,lon,nx,ny],kst=new Date(Date.now()+9*3600000),target=new Date(Date.UTC(kst.getUTCFullYear(),kst.getUTCMonth(),kst.getUTCDate()+dayOffset,hour-9));
+    const [kma,ow,met]=await Promise.allSettled([fetchKma({serviceKey:config.KMA_SERVICE_KEY,grid:{nx:place[2],ny:place[3]}}),fetchOpenWeather({apiKey:config.OPENWEATHER_API_KEY,lat:place[0],lon:place[1]}),fetchMetNorway({lat:place[0],lon:place[1]})]);
     const pick=(r,name)=>r.status==='fulfilled'?{provider:name,forecasts:r.value.forecasts.filter(f=>Math.abs(Date.parse(f.validAt)-target.getTime())<=5400000).map(f=>({validAt:f.validAt,intervalMinutes:f.resolutionMinutes,precipitationProbabilityPercent:f.precipitationProbabilityPercent,temperatureC:f.temperatureC,precipitationAmountText:f.precipitationAmountText,commentary:f.commentary?.text||f.providerDescription}))}:{provider:name,error:'현재 조회할 수 없는 자료입니다.'};
-    return {requestedLocation:location||'사용자가 선택한 지역',targetTime:target.toISOString(),providers:[pick(kma,'기상청'),pick(ow,'OpenWeather')]};
+    return {requestedLocation:location||'사용자가 선택한 지역',targetTime:target.toISOString(),providers:[pick(kma,'기상청'),pick(ow,'OpenWeather'),pick(met,'노르웨이 기상청')]};
    }});
    return json(res,200,out);
   }catch(e){const code=/^(MISSING_GEMINI_API_KEY|GEMINI_)/.test(e.message)?e.message:'CHAT_REQUEST_FAILED';return json(res,code==='CHAT_REQUEST_FAILED'?400:502,{error:code})}
@@ -151,8 +152,10 @@ createServer(async(req,res)=>{
  if(req.method==='GET'&&url.pathname==='/api/weather'){
   const lat=Number(url.searchParams.get('lat')),lon=Number(url.searchParams.get('lon')),nx=Number(url.searchParams.get('nx')),ny=Number(url.searchParams.get('ny'));
   if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<33||lat>39.8||lon<124||lon>132||!Number.isInteger(nx)||!Number.isInteger(ny))return json(res,400,{error:'한국 내 지역과 기상청 격자 좌표를 확인해 주세요.'});
-  const results=await Promise.allSettled([fetchKma({serviceKey:config.KMA_SERVICE_KEY,grid:{nx,ny}}),fetchOpenWeather({apiKey:config.OPENWEATHER_API_KEY,lat,lon}),fetchKmaCurrent({serviceKey:config.KMA_SERVICE_KEY,grid:{nx,ny}}),fetchOpenWeatherCurrent({apiKey:config.OPENWEATHER_API_KEY,lat,lon})]);
-  return json(res,200,{location:{lat,lon},sources:results.slice(0,2).map((r,i)=>r.status==='fulfilled'?{ok:true,data:{...r.value,current:results[i+2].status==='fulfilled'?results[i+2].value:null}}:{ok:false,provider:i?'openweather':'kma',error:/^(KMA|OPENWEATHER)_/.test(r.reason?.message)?r.reason.message:'PROVIDER_ERROR'})});
+  const results=await Promise.allSettled([fetchKma({serviceKey:config.KMA_SERVICE_KEY,grid:{nx,ny}}),fetchOpenWeather({apiKey:config.OPENWEATHER_API_KEY,lat,lon}),fetchKmaCurrent({serviceKey:config.KMA_SERVICE_KEY,grid:{nx,ny}}),fetchOpenWeatherCurrent({apiKey:config.OPENWEATHER_API_KEY,lat,lon}),fetchMetNorway({lat,lon})]);
+  const sources=results.slice(0,2).map((r,i)=>r.status==='fulfilled'?{ok:true,data:{...r.value,current:results[i+2].status==='fulfilled'?results[i+2].value:null}}:{ok:false,provider:i?'openweather':'kma',error:/^(KMA|OPENWEATHER)_/.test(r.reason?.message)?r.reason.message:'PROVIDER_ERROR'});
+  const met=results[4];sources.push(met.status==='fulfilled'?{ok:true,data:met.value}:{ok:false,provider:'metnorway',error:'MET_NORWAY_UNAVAILABLE'});
+  return json(res,200,{location:{lat,lon},sources});
  }
  if(req.method!=='GET'){return json(res,405,{error:'지원하지 않는 요청입니다.'})}
  const path=url.pathname==='/'?'/index.html':url.pathname;

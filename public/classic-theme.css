@@ -20,3 +20,18 @@ body[data-view="weather"],body[data-view="traffic"],body[data-view="news"],body[
 
 /* 스크롤의 양 끝 바깥 영역도 상세 페이지와 같은 흰색으로 유지합니다. */
 :root{background:#fff}
+
+/* The chosen day controls the provider forecasts below. */
+#weather-section .forecast-day[role="button"]{cursor:pointer;text-align:left;font:inherit;transition:box-shadow .2s ease}
+#weather-section .forecast-day[aria-pressed="true"]{box-shadow:0 0 0 2px #ff812b,0 5px 15px #2337501f}
+#weather-section .forecast-day:focus-visible{outline:3px solid #ff812b;outline-offset:3px}
+#weather-section .weather-detail-heading{grid-column:1/-1;margin:8px 0 0;font-size:15px;line-height:1.4;font-weight:600;color:#2e3039}
+
+/* One date-aware outerwear recommendation above the provider comparison. */
+#weather-outerwear{margin:12px 0 14px;padding:15px 16px;background:#fff2e8;color:#56483f;border-radius:18px}
+#weather-outerwear[hidden]{display:none}
+#weather-outerwear strong{color:#a64a18;font-size:13px}
+#weather-outerwear small{color:#74675f;font-size:11px}
+
+/* MET Norway provides a forecast rather than a current observation. */
+.met-weather-icon{display:grid;place-items:center;font-size:38px}.met-hourly .hour{gap:8px}.met-hourly .hour strong{font-size:16px;font-weight:500}.met-hourly .hour small{white-space:nowrap;font-size:10px}.met-credit{margin:16px 0 0;color:#677281;font-size:11px;line-height:1.5}.met-credit a{color:inherit;text-decoration:underline}
