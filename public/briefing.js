@@ -23,10 +23,10 @@ export function weatherBrief(sources,temperature,now=new Date()){
   const peak=withProbability.reduce((a,b)=>!a||b.precipitationProbabilityPercent>a.precipitationProbabilityPercent?b:a,null);
   const precip=future.some(f=>['1','2','3','4'].includes(String(f.precipitationType||'0'))||/비|눈|rain|snow/i.test(f.providerDescription||'')||/^1[03]/.test(f.iconCode||''));
   const snow=future.some(f=>['2','3'].includes(String(f.precipitationType||'0'))||/눈|snow/i.test(f.providerDescription||'')||/^13/.test(f.iconCode||''));
-  return {name:source.providerName,peak,precip,snow,hasForecast:future.length>0};
+  return {name:source.providerName?.replace(/\bOpenWeather(?:Map)?\b/gi,'오픈웨더'),peak,precip,snow,hasForecast:future.length>0};
  }).filter(x=>x.hasForecast);
  const beginning=Number.isFinite(temperature)?`현재 확인한 기온은 ${Math.round(temperature)}°C예요.`:'기온 정보는 아직 확인하지 못했어요.';
- const parts=reports.filter(x=>x.peak).map(x=>`${x.name}은 오늘 남은 시간에 최대 ${x.peak.precipitationProbabilityPercent}%(${koreanTime(x.peak.validAt)} 예보)`);
+ const parts=reports.filter(x=>x.peak).map(x=>`${x.name}${x.name==='오픈웨더'?'는':'은'} 오늘 남은 시간에 최대 ${x.peak.precipitationProbabilityPercent}%(${koreanTime(x.peak.validAt)} 예보)`);
  const conditions=parts.length?`${parts.join(', ')}로 예보해요. 최대 확률의 대상 시각은 제공처마다 다를 수 있어요.`:'오늘 남은 시간의 강수확률은 확인하지 못했어요.';
  const atRisk=reports.some(x=>x.precip||(x.peak&&x.peak.precipitationProbabilityPercent>=30));
  const advice=reports.some(x=>x.snow)?'눈 예보가 있으니, 나가기 전 우산을 챙겨두면 좋겠어요.':atRisk?'강수 가능성이 있어 나가기 전 우산을 챙겨두면 좋겠어요.':parts.length?'확인된 강수 가능성은 높지 않지만, 외출 전에는 최신 예보를 한 번 더 살펴봐 주세요.':'우산이 필요할지 판단하기 어려워요. 외출 전에 날씨를 다시 확인해 주세요.';
@@ -59,4 +59,25 @@ export function routeBrief(routes,origin,destination){
  const options=sorted.map(x=>`${x.name} 약 ${x.route.durationMinutes}분`).join(', '),seconds=sorted[1].route.durationSeconds-best.route.durationSeconds,difference=Math.round(seconds/60);
  const recommendation=seconds===0?'두 내비의 예상 시간이 같아요.':difference<1?`${best.name}의 예상 시간이 조금 더 짧아요.`:`${best.name}이 약 ${difference}분 더 빨라요.`;
  return `${start}에서 ${end}까지 현재 ${options}이에요. ${recommendation} 예상 시간은 조회 시점과 교통 상황에 따라 달라질 수 있으니, 출발 전에 다시 확인해 주세요.`;
+}
+
+// The greeting and paragraph layout are shared by the fallback and AI versions.
+export function formatDailyBrief({name='',weather='',traffic='',news='',fortune='',encouragement='',narrative=''}){
+ const clean=value=>String(value||'').replace(/\bOpenWeather(?:Map)?\b/gi,'오픈웨더').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').trim();
+ const safeName=String(name||'').trim();
+ const greeting=safeName?`안녕하세요. ${safeName}님, 오늘의 브리프를 전해드릴게요.`:'안녕하세요. 오늘의 브리프를 전해드릴게요.';
+ const paragraphs=[greeting];
+ if(narrative){
+  const text=clean(narrative),existing=text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const sentences=text.replace(/\s*\n\s*/g,' ').split(/(?<=[.!?。！？])\s+/).filter(Boolean);
+  const groups=existing.length>1?existing:Array.from({length:Math.ceil(sentences.length/2)},(_,i)=>sentences.slice(i*2,i*2+2).join(' '));
+  groups.forEach((paragraph,i)=>paragraphs.push((i===0?'🌤️ ':'')+paragraph));
+ }else{
+  if(weather)paragraphs.push('🌤️ '+clean(weather));
+  if(traffic)paragraphs.push('🚙 '+clean(traffic));
+  if(news)paragraphs.push(clean(news));
+ }
+ if(fortune)paragraphs.push(clean(fortune));
+ if(encouragement)paragraphs.push('✨ '+clean(encouragement));
+ return paragraphs.join('\n\n');
 }
