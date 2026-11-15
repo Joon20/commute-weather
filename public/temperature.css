@@ -55,3 +55,7 @@ dialog[open] .sheet{animation:sheet-gentle 220ms ease-out both}dialog[open]::bac
 
 /* 브리프와 스몰토크 알림 사이 간격 */
 .letter-button[data-detail="letter"]{margin-bottom:10px}
+
+/* Category filters keep the news breakdown compact inside the sheet. */
+.world-sentiments{margin-top:20px}.world-sentiments h3{margin:0 0 10px;color:#fff;font-size:15px;font-weight:600}.world-sentiment-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.world-sentiment-tab{min-width:0;min-height:38px;border:0;border-radius:12px;background:#ffffff12;color:#ffffffd9;font:500 12px/1.3 'Noto Sans KR',sans-serif;cursor:pointer}.world-sentiment-tab[aria-pressed="true"]{background:#ffffffdd;color:#47343c}.world-sentiment-tab:focus-visible{outline:2px solid #fff;outline-offset:2px}.world-sentiment-panel{margin-top:10px}.world-sentiment-panel .headline-list{margin:0}.world-sentiment-panel .headline-link strong{font-weight:500;word-break:keep-all;overflow-wrap:anywhere}.world-sentiments+.headline-group{margin-top:22px}
+.world-sentiment-hint{margin:-3px 0 10px;color:#ffffffb8;font-size:11px;line-height:1.5;word-break:keep-all}.world-sentiment-more{display:block;margin:8px auto 0;padding:7px 10px;border:0;background:transparent;color:#ffffffd9;font:500 12px/1.4 'Noto Sans KR',sans-serif;cursor:pointer}.world-sentiment-more:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
