@@ -9,6 +9,7 @@ import { fetchMetNorway } from './src/weather/met-norway.mjs';
 import { chatWithWeather } from './src/chat/gemini.mjs';
 import { fetchRoutes } from './src/routes/kakao.mjs';
 import { fetchTmap } from './src/routes/tmap.mjs';
+import { fetchNaver } from './src/routes/naver.mjs';
 import { chatRoute } from './src/chat/route-gemini.mjs';
 import { chatFortune } from './src/chat/fortune.mjs';
 import { profileFromConversation } from './src/chat/fortune-profile.mjs';
@@ -103,6 +104,18 @@ createServer(async(req,res)=>{
   const query=(url.searchParams.get('q')||'').trim(),start=Number(url.searchParams.get('start')||1);
   if(!query||query.length>100||!Number.isInteger(start)||start<1||start>1000)return json(res,400,{error:'검색어와 검색 범위를 확인해 주세요.'});
   try{const result=await searchNaverNews({clientId:config.NAVER_CLIENT_ID,clientSecret:config.NAVER_CLIENT_SECRET,query,start});await recordActivity(req,'news',query,result);return json(res,200,result)}catch(e){return json(res,e.message==='NAVER_NEWS_NOT_CONFIGURED'?503:502,{error:e.message==='NAVER_NEWS_NOT_CONFIGURED'?'네이버 뉴스 API 연결이 필요해요.':'뉴스 검색을 불러오지 못했어요.'})}
+ }
+ if(req.method==='GET'&&url.pathname==='/api/naver-routes'){
+  const raw=['originLat','originLon','destinationLat','destinationLon'].map(x=>url.searchParams.get(x));
+  if(raw.some(x=>x===null||!x.trim()))return json(res,400,{error:'출발지와 목적지를 확인해 주세요.'});
+  const values=raw.map(Number);
+  if(values.some((x,i)=>!Number.isFinite(x)||x<(i%2?124:33)||x>(i%2?132:39.8)))return json(res,400,{error:'출발지와 목적지를 확인해 주세요.'});
+  if(url.searchParams.has('departureTime'))return json(res,400,{error:'네이버 지도는 현재 출발 기준만 비교할 수 있어요.'});
+  try{
+   // Do not persist or pass the provider result to the activity log.
+   const result=await fetchNaver({clientId:config.NAVER_MAPS_CLIENT_ID,clientSecret:config.NAVER_MAPS_CLIENT_SECRET,origin:{lat:values[0],lon:values[1]},destination:{lat:values[2],lon:values[3]}});
+   return json(res,200,result);
+  }catch(e){return json(res,e.message==='MISSING_NAVER_MAPS_CREDENTIALS'?503:502,{error:e.message==='MISSING_NAVER_MAPS_CREDENTIALS'?'네이버 지도 연결을 준비하고 있어요.':'네이버 지도 경로를 불러오지 못했어요.'})}
  }
  if(req.method==='GET'&&url.pathname==='/api/tmap-routes'){
   const values=['originLat','originLon','destinationLat','destinationLon'].map(x=>Number(url.searchParams.get(x)));
