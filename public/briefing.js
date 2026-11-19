@@ -58,7 +58,7 @@ export function routeBrief(routes,origin,destination){
  const start=origin?.name||'출발지',end=destination?.name||'목적지';
  if(sorted.length===1)return `${start}에서 ${end}까지 ${best.name}은 현재 약 ${best.route.durationMinutes}분으로 예상해요. 다른 내비는 응답을 받지 못해 어느 쪽이 빠른지는 비교하지 못했어요. 교통 상황이 달라질 수 있으니 출발 전에 한 번 더 확인해 주세요.`;
  const options=sorted.map(x=>`${x.name} 약 ${x.route.durationMinutes}분`).join(', '),seconds=sorted[1].route.durationSeconds-best.route.durationSeconds,difference=Math.round(seconds/60);
- const recommendation=seconds===0?'두 내비의 예상 시간이 같아요.':difference<1?`${best.name}의 예상 시간이 조금 더 짧아요.`:`${best.name}이 약 ${difference}분 더 빨라요.`;
+ const recommendation=seconds===0?`${best.name}·${sorted[1].name}의 예상 시간이 같아요.`:difference<1?`${best.name}의 예상 시간이 조금 더 짧아요.`:`${best.name}${best.name==='티맵'?'이':'가'} 약 ${difference}분 더 빨라요.`;
  return `${start}에서 ${end}까지 현재 ${options}이에요. ${recommendation} 예상 시간은 조회 시점과 교통 상황에 따라 달라질 수 있으니, 출발 전에 다시 확인해 주세요.`;
 }
 

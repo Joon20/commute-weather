@@ -6,7 +6,7 @@ import {outerwearAdvice,weatherStatus} from './briefing.js';
 import {readWeatherPlace,validWeatherPlace} from './weather-place.js';
 import {sevenScoreDays} from './history-days.js';
 import {koreaDay,selectForecastDay,selectOuterwearBasis} from './weather-day.js';
-const providerIcons={카카오:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2HcmodzD4gtzBK_wDIFs11rh0MrSVk6F0o9rqDCrIvw&s=10',티맵:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRRuHmuB9dhdWuEn5At4Tx6vlRAU6tP-tv7fTUTpP_Ew&s=10'};
+import {routeProviderIcons as providerIcons} from './route-providers.js';
 function addProviderIcon(element,provider){const icon=document.createElement('img');icon.src=providerIcons[provider];icon.alt='';icon.className='provider-icon';icon.loading='lazy';element.prepend(icon);element.classList.add('provider-heading')}
 const $=id=>document.getElementById(id);
 const towns=[['서울',37.5665,126.978,60,127],['인천',37.4563,126.7052,55,124],['수원',37.2636,127.0286,60,121],['춘천',37.8813,127.7298,73,134],['대전',36.3504,127.3845,67,100],['전주',35.8242,127.148,63,89],['광주',35.1595,126.8526,58,74],['대구',35.8714,128.6014,89,90],['부산',35.1796,129.0756,98,76],['제주',33.4996,126.5312,53,38]];

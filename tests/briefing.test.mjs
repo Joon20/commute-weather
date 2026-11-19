@@ -18,6 +18,10 @@ test('두 내비의 소요 시간을 보여주고 빠른 쪽을 알린다',()=>{
 test('한 제공처만 있으면 비교 우위를 말하지 않는다',()=>{
  const text=routeBrief([{name:'티맵',route:{durationSeconds:1200,durationMinutes:20}}],{},{});assert.match(text,/비교하지 못했어요/);assert.doesNotMatch(text,/더 빨라요/);
 });
+test('세 내비를 비교하고 네이버가 가장 빠르면 브리프에 반영한다',()=>{
+ const routes=[{name:'티맵',route:{durationSeconds:1500,durationMinutes:25}},{name:'카카오내비',route:{durationSeconds:1380,durationMinutes:23}},{name:'네이버 지도',route:{durationSeconds:1200,durationMinutes:20}}];
+ const text=routeBrief(routes,{name:'집'},{name:'직장'});assert.match(text,/티맵 약 25분/);assert.match(text,/카카오내비 약 23분/);assert.match(text,/네이버 지도 약 20분/);assert.match(text,/네이버 지도가 약 3분 더 빨라요/);
+});
 
 test('비 예보만 있으면 눈을 임의로 언급하지 않고 실제 눈 예보는 알려준다',()=>{
  const rain=weatherBrief([{providerName:'기상청',forecasts:[f('10',40,{precipitationType:'1'})]}],12,now);

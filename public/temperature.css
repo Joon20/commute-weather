@@ -66,3 +66,5 @@ dialog[open] .sheet{animation:sheet-gentle 220ms ease-out both}dialog[open]::bac
 .provider .detail-row:last-of-type{border-bottom:0}
 .provider .provider-credit{display:block;padding:8px 0 12px;color:#e2dbe8;font-size:11px;font-weight:400;line-height:1.55;letter-spacing:0;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#bdb1c5;text-underline-offset:3px}
 .provider .provider-credit:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:2px}
+.provider .route-provider-heading{display:flex;align-items:center;gap:8px}
+.provider .route-provider-icon{width:26px;height:26px;object-fit:cover;border-radius:7px;background:#fff;flex:none}
