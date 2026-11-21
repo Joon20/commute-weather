@@ -1,11 +1,20 @@
 // 초기 사용성 검증을 위한 참고 점수입니다. 교통 혼잡도를 측정하지 않습니다.
-export function weatherPoints({temperature,humidity,rain}){
+export function weatherPoints({temperature,humidity,rain,wind,precipitation}){
  const parts=[];
- if(Number.isFinite(temperature)){const points=temperature>=18&&temperature<=24?25:temperature>=10&&temperature<=28?22:temperature>=3&&temperature<=32?18:12;parts.push({key:'기온',points,max:25})}
- if(Number.isFinite(humidity)){const points=humidity>=40&&humidity<=60?20:humidity>=30&&humidity<=70?18:14;parts.push({key:'습도',points,max:20})}
- if(Number.isFinite(rain)){const points=rain<=10?30:rain<=30?26:rain<=50?20:rain<=70?12:4;parts.push({key:'강수 확률',points,max:30})}
+ if(Number.isFinite(temperature)){const distance=Math.max(0,10-temperature,temperature-20);parts.push({key:'기온',points:Math.max(0,Math.round(35-distance*1.5)),max:35})}
+ if(Number.isFinite(humidity)&&humidity>=0&&humidity<=100){const distance=Math.max(0,40-humidity,humidity-60);parts.push({key:'습도',points:Math.max(0,Math.round(10-distance*.2)),max:10})}
+ if((Number.isFinite(rain)&&rain>=0&&rain<=100)||precipitation==='rain'||precipitation==='snow'){
+  let points=Number.isFinite(rain)&&rain>=0&&rain<=100?35*(1-rain/100):35;
+  if(precipitation==='rain')points=Math.min(points,14);
+  if(precipitation==='snow')points=Math.min(points,7);
+  parts.push({key:'강수',points:Math.round(points),max:35});
+ }
+ if(Number.isFinite(wind)&&wind>=0)parts.push({key:'바람',points:Math.max(0,Math.round(20-Math.max(0,wind-3)*2.5)),max:20});
  const gained=parts.reduce((n,p)=>n+p.points,0),weight=parts.reduce((n,p)=>n+p.max,0);
- return {parts,gained,weight,score:weight>=55?Math.round(gained/weight*100):null};
+ const rawScore=weight>=55?Math.round(gained/weight*100):null;
+ const cap=precipitation==='snow'?54:precipitation==='rain'?59:null;
+ const score=rawScore===null?null:cap===null?rawScore:Math.min(rawScore,cap);
+ return {parts,gained,weight,rawScore,cap,score};
 }
 export function trafficSpeedScore(speed){
  if(!Number.isFinite(speed)||speed<0)return null;

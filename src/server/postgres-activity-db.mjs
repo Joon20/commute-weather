@@ -5,7 +5,7 @@ import pg from 'pg';
 export async function openPostgresActivityDb(root,connectionString,{Pool=pg.Pool}={}){
  const pool=new Pool({connectionString,max:5,connectionTimeoutMillis:10000,idleTimeoutMillis:30000});
  pool.on('error',()=>console.error('운영 데이터베이스 연결에 문제가 생겼어요.'));
- try{await pool.query(await readFile(join(root,'db/migrations/001_postgres.sql'),'utf8'))}
+ try{await pool.query(await readFile(join(root,'db/migrations/001_postgres.sql'),'utf8'));await pool.query(await readFile(join(root,'db/migrations/003_snapshot_postgres.sql'),'utf8'))}
  catch(error){await pool.end();throw error}
  async function user(identity){
   if(!identity?.sub)return null;
@@ -43,6 +43,27 @@ export async function openPostgresActivityDb(root,connectionString,{Pool=pg.Pool
    WHERE (EXCLUDED.weather IS NOT NULL)::int+(EXCLUDED.traffic IS NOT NULL)::int+(EXCLUDED.world IS NOT NULL)::int >= (score_history.weather IS NOT NULL)::int+(score_history.traffic IS NOT NULL)::int+(score_history.world IS NOT NULL)::int`,[id,date,total,scores.weather??null,scores.traffic??null,scores.world??null])},
   async scoreHistory(identity){const id=await user(identity);if(!id)return [];const {rows}=await pool.query("SELECT to_char(score_date,'YYYY-MM-DD') AS date,total,weather,traffic,world,updated_at FROM score_history WHERE user_id=$1 ORDER BY score_date DESC LIMIT 30",[id]);return rows},
   async scoreAverage(date){const {rows}=await pool.query('SELECT COUNT(*)::int AS count, AVG(total)::float8 AS average FROM score_history WHERE score_date=$1::date',[date]);return rows[0]},
+  async saveSnapshotSettings(identity,settings){
+   const id=await user(identity);if(!id)return;
+   const keys=['weather_lat','weather_lon','origin_lat','origin_lon','destination_lat','destination_lon'].filter(key=>Object.hasOwn(settings,key));
+   if(!keys.length){await pool.query('INSERT INTO snapshot_settings(user_id) VALUES($1) ON CONFLICT(user_id) DO NOTHING',[id]);return}
+   await pool.query(`INSERT INTO snapshot_settings(user_id,${keys.join(',')}) VALUES($1,${keys.map((_,i)=>`$${i+2}`).join(',')})
+    ON CONFLICT(user_id) DO UPDATE SET ${keys.map(key=>`${key}=EXCLUDED.${key}`).join(',')}`,
+    [id,...keys.map(key=>settings[key]??null)]);
+  },
+  async listSnapshotSettings(){const {rows}=await pool.query('SELECT * FROM snapshot_settings');return rows},
+  async claimDailySnapshot(userId,date,startedAt){const result=await pool.query("INSERT INTO daily_snapshots(user_id,score_date,started_at,status) VALUES($1,$2,$3,'pending') ON CONFLICT(user_id,score_date) DO NOTHING",[userId,date,startedAt]);return result.rowCount===1},
+  async finishDailySnapshot(userId,date,{status,finishedAt,total,weather,traffic,world}){
+   if(!['ready','unavailable'].includes(status)||status==='ready'&&!Number.isInteger(total))throw Error('Invalid snapshot result');
+   const connection=await pool.connect();try{
+    await connection.query('BEGIN');
+    const result=await connection.query("UPDATE daily_snapshots SET status=$1,finished_at=$2,total=$3,weather=$4,traffic=$5,world=$6 WHERE user_id=$7 AND score_date=$8 AND status='pending'",[status,finishedAt,total??null,weather??null,traffic??null,world??null,userId,date]);
+    if(result.rowCount&&status==='ready')await connection.query(`INSERT INTO score_history(user_id,score_date,total,weather,traffic,world) VALUES($1,$2,$3,$4,$5,$6)
+     ON CONFLICT(user_id,score_date) DO UPDATE SET total=EXCLUDED.total,weather=EXCLUDED.weather,traffic=EXCLUDED.traffic,world=EXCLUDED.world,updated_at=now()`,[userId,date,total,weather??null,traffic??null,world??null]);
+    await connection.query('COMMIT');return result.rowCount===1;
+   }catch(error){try{await connection.query('ROLLBACK')}catch{}throw error}finally{connection.release()}
+  },
+  async getDailySnapshot(identity,date){const id=await user(identity);if(!id)return null;const {rows}=await pool.query("SELECT to_char(score_date,'YYYY-MM-DD') AS score_date,status,started_at,finished_at,total,weather,traffic,world FROM daily_snapshots WHERE user_id=$1 AND score_date=$2",[id,date]);return rows[0]||null},
   close:()=>pool.end()
  };
 }

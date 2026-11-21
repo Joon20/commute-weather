@@ -19,7 +19,10 @@ import { createGoogleAuth } from './src/auth/google.mjs';
 import { openLocalActivityDb } from './src/server/local-activity-db.mjs';
 import { openPostgresActivityDb } from './src/server/postgres-activity-db.mjs';
 import { publicScoreAverage } from './src/server/score-average.mjs';
-import { randomBytes } from 'node:crypto';
+import { snapshotDay } from './public/snapshot-time.js';
+import { runSnapshotJob, nextSnapshotDelay } from './src/server/snapshot-job.mjs';
+import { collectDailyScores } from './src/server/snapshot-collector.mjs';
+import { randomBytes, createHash } from 'node:crypto';
 import { searchNaverNews } from './src/news/naver.mjs';
 const root=dirname(fileURLToPath(import.meta.url));
 let localEnv='';
@@ -28,6 +31,8 @@ const localConfig=Object.fromEntries(localEnv.split(/\r?\n/).filter(s=>s&&!s.sta
 const config={...localConfig,...process.env};
 const host=config.HOST||'127.0.0.1';
 const publicBeta=config.PUBLIC_BETA==='true';
+// Enable only after a reliable, always-on 06:00 scheduler is available.
+const snapshotEnabled=config.DAILY_SNAPSHOT_ENABLED==='true';
 const betaPassword=publicBeta?'':(config.BETA_PASSWORD||'');
 const externalHost=host!=='127.0.0.1'&&host!=='localhost';
 if(externalHost&&!publicBeta&&betaPassword.length<16)throw Error('외부 접속 시 BETA_PASSWORD를 16자 이상으로 설정해야 합니다.');
@@ -49,7 +54,21 @@ createServer(async(req,res)=>{
  if(externalHost&&req.method==='POST'){const origin=req.headers.origin;if(origin){let parsed;try{parsed=new URL(origin)}catch{return json(res,403,{error:'허용되지 않은 요청입니다.'})}if(parsed.host!==req.headers.host)return json(res,403,{error:'허용되지 않은 요청입니다.'})}}
  if(externalHost&&url.pathname.startsWith('/api/')){const chat=['/api/chat','/api/route-chat','/api/fortune-chat','/api/briefing','/api/smalltalk'].includes(url.pathname);if(!betaLimit(chat?'chat':'api',chat?120:3000,3600000))return json(res,429,{error:'베타 사용 한도에 도달했어요. 잠시 후 다시 시도해 주세요.'})}
 
- if(req.method==='GET'&&url.pathname==='/api/auth/session'){try{return json(res,200,await googleAuth.status(req.headers.cookie))}catch{return json(res,503,{error:'로그인 상태를 확인하지 못했어요.'})}}
+ if(req.method==='GET'&&url.pathname==='/api/auth/session'){try{return json(res,200,{...await googleAuth.status(req.headers.cookie),snapshotEnabled})}catch{return json(res,503,{error:'로그인 상태를 확인하지 못했어요.'})}}
+ if(url.pathname==='/api/daily-snapshot'&&req.method==='GET'){
+  if(!snapshotEnabled)return json(res,404,{error:'준비 중인 기능입니다.'});
+  try{const identity=await googleAuth.identity(req.headers.cookie);if(!identity)return json(res,401,{error:'로그인이 필요해요.'});if(!activityDb)return json(res,503,{error:'점수 저장소에 연결하지 못했어요.'});const day=snapshotDay();return json(res,200,{day,snapshot:await activityDb.getDailySnapshot(identity,day)})}catch{return json(res,503,{error:'종합 점수를 확인하지 못했어요.'})}
+ }
+ if(url.pathname==='/api/daily-snapshot/settings'&&req.method==='POST'){
+  if(!snapshotEnabled)return json(res,404,{error:'준비 중인 기능입니다.'});
+  const origin=req.headers.origin;let originHost;try{originHost=new URL(origin).host}catch{return json(res,403,{error:'요청 출처를 확인해 주세요.'})}if(originHost!==req.headers.host)return json(res,403,{error:'요청 출처를 확인해 주세요.'});
+  try{
+   const identity=await googleAuth.identity(req.headers.cookie);if(!identity)return json(res,401,{error:'로그인이 필요해요.'});if(req.headers['x-snapshot-account']!==createHash('sha256').update(identity.sub).digest('hex'))return json(res,409,{error:'계정이 변경됐어요. 위치를 다시 선택해 주세요.'});if(!activityDb)return json(res,503,{error:'설정을 저장하지 못했어요.'});
+   const body=await readBody(req);if(!body||typeof body!=='object'||Array.isArray(body))return json(res,400,{error:'위치 설정을 확인해 주세요.'});
+   const settings={};for(const prefix of ['weather','origin','destination']){const lat=prefix+'_lat',lon=prefix+'_lon',hasLat=Object.hasOwn(body,lat),hasLon=Object.hasOwn(body,lon);if(hasLat!==hasLon)return json(res,400,{error:'위치 설정을 확인해 주세요.'});if(!hasLat)continue;const a=body[lat],b=body[lon];if(!((a===null&&b===null)||(Number.isFinite(a)&&Number.isFinite(b)&&a>=33&&a<=39.8&&b>=124&&b<=132)))return json(res,400,{error:'위치 설정을 확인해 주세요.'});settings[lat]=a;settings[lon]=b}
+   if(Object.keys(body).some(key=>!Object.hasOwn(settings,key)))return json(res,400,{error:'위치 설정을 확인해 주세요.'});await activityDb.saveSnapshotSettings(identity,settings);return json(res,200,{ok:true});
+  }catch{return json(res,503,{error:'위치 설정을 저장하지 못했어요.'})}
+ }
  if(req.method==='GET'&&url.pathname==='/api/score-average'){
   if(!activityDb)return json(res,503,{error:'평균 점수를 확인하지 못했어요.'});
   try{const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return json(res,200,publicScoreAverage(await activityDb.scoreAverage(date),date))}catch{return json(res,503,{error:'평균 점수를 확인하지 못했어요.'})}
@@ -59,6 +78,7 @@ createServer(async(req,res)=>{
   if(!activityDb)return json(res,503,{error:'점수 기록 저장소에 연결하지 못했어요.'});
   try{
    if(req.method==='GET')return json(res,200,{items:await activityDb.scoreHistory(identity)});
+   if(snapshotEnabled)return json(res,409,{error:'점수 기록은 매일 오전 6시 종합 점수로 저장돼요.'});
    const body=await readBody(req),scores={};
    for(const key of ['weather','traffic','world']){const value=body[key];if(value!=null&&(!Number.isInteger(value)||value<0||value>100))return json(res,400,{error:'점수를 확인해 주세요.'});scores[key]=value??null}
    const values=Object.values(scores).filter(x=>x!==null);if(values.length<2)return json(res,400,{error:'두 가지 이상의 점수가 필요해요.'});
@@ -174,4 +194,11 @@ createServer(async(req,res)=>{
  const path=url.pathname==='/'?'/index.html':url.pathname;
  if(path.includes('..'))return json(res,404,{error:'페이지를 찾을 수 없습니다.'});
  try{const body=await readFile(join(root,'public',path));res.writeHead(200,{'content-type':mime[path.slice(path.lastIndexOf('.'))]||'application/octet-stream','x-content-type-options':'nosniff'});res.end(body)}catch{res.writeHead(404);res.end('Not found')}
-}).listen(Number(config.PORT||3000),host,()=>console.log(`Weather dashboard listening on ${host}:${config.PORT||3000}`));
+}).listen(Number(config.PORT||3000),host,()=>{
+ console.log(`Weather dashboard listening on ${host}:${config.PORT||3000}`);
+ if(activityDb&&snapshotEnabled){
+  const getJSON=async path=>{const headers=betaPassword?{authorization:'Basic '+Buffer.from('beta:'+betaPassword).toString('base64')}:{};const response=await fetch(`http://127.0.0.1:${config.PORT||3000}${path}`,{headers,signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('SNAPSHOT_SOURCE_UNAVAILABLE');return response.json()};
+  const schedule=()=>{const delay=nextSnapshotDelay();const timer=setTimeout(async()=>{try{await runSnapshotJob({db:activityDb,collect:args=>collectDailyScores({...args,getJSON})})}catch{console.error('오전 종합 점수 작업을 완료하지 못했습니다.')}const next=setTimeout(schedule,5000);next.unref()},delay);timer.unref()};
+  schedule();
+ }
+});

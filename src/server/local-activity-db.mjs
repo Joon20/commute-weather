@@ -11,6 +11,7 @@ export async function openLocalActivityDb(root){
  db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
  db.exec(readFileSync(join(root,'db/migrations/001_sqlite_users_and_activity.sql'),'utf8'));
  db.exec(readFileSync(join(root,'db/migrations/002_score_history.sql'),'utf8'));
+ db.exec(readFileSync(join(root,'db/migrations/003_snapshot_sqlite.sql'),'utf8'));
  const upsert=db.prepare("INSERT INTO app_users(provider,provider_subject,display_name) VALUES('google',?,?) ON CONFLICT(provider,provider_subject) DO UPDATE SET display_name=excluded.display_name,last_login_at=CURRENT_TIMESTAMP");
  const find=db.prepare("SELECT id FROM app_users WHERE provider='google' AND provider_subject=?");
  const statements={
@@ -37,6 +38,28 @@ export async function openLocalActivityDb(root){
   saveScore(identity,date,total,scores){const id=user(identity);if(id)statements.saveScore.run(id,date,total,scores.weather??null,scores.traffic??null,scores.world??null)},
   scoreHistory(identity){const id=user(identity);return id?statements.scoreHistory.all(id):[]},
   scoreAverage(date){return statements.scoreAverage.get(date)},
+  saveSnapshotSettings(identity,settings){
+   const id=user(identity);if(!id)return;
+   const keys=['weather_lat','weather_lon','origin_lat','origin_lon','destination_lat','destination_lon'].filter(key=>Object.hasOwn(settings,key));
+   if(!keys.length){db.prepare('INSERT INTO snapshot_settings(user_id) VALUES(?) ON CONFLICT(user_id) DO NOTHING').run(id);return}
+   db.prepare(`INSERT INTO snapshot_settings(user_id,${keys.join(',')}) VALUES(?,${keys.map(()=>'?').join(',')})
+    ON CONFLICT(user_id) DO UPDATE SET ${keys.map(key=>`${key}=excluded.${key}`).join(',')}`)
+    .run(id,...keys.map(key=>settings[key]??null));
+  },
+  listSnapshotSettings(){return db.prepare('SELECT * FROM snapshot_settings').all()},
+  claimDailySnapshot(userId,date,startedAt){return db.prepare("INSERT INTO daily_snapshots(user_id,score_date,started_at,status) VALUES(?,?,?,'pending') ON CONFLICT(user_id,score_date) DO NOTHING").run(userId,date,startedAt).changes===1},
+  finishDailySnapshot(userId,date,{status,finishedAt,total,weather,traffic,world}){
+   if(!['ready','unavailable'].includes(status)||status==='ready'&&!Number.isInteger(total))throw Error('Invalid snapshot result');
+   db.exec('BEGIN IMMEDIATE');try{
+    const result=db.prepare("UPDATE daily_snapshots SET status=?,finished_at=?,total=?,weather=?,traffic=?,world=? WHERE user_id=? AND score_date=? AND status='pending'")
+     .run(status,finishedAt,total??null,weather??null,traffic??null,world??null,userId,date);
+    if(result.changes&&status==='ready')db.prepare(`INSERT INTO score_history(user_id,score_date,total,weather,traffic,world) VALUES(?,?,?,?,?,?)
+     ON CONFLICT(user_id,score_date) DO UPDATE SET total=excluded.total,weather=excluded.weather,traffic=excluded.traffic,world=excluded.world,updated_at=CURRENT_TIMESTAMP`)
+     .run(userId,date,total,weather??null,traffic??null,world??null);
+    db.exec('COMMIT');return result.changes===1;
+   }catch(error){db.exec('ROLLBACK');throw error}
+  },
+  getDailySnapshot(identity,date){const id=user(identity);return id?db.prepare('SELECT score_date,status,started_at,finished_at,total,weather,traffic,world FROM daily_snapshots WHERE user_id=? AND score_date=?').get(id,date)||null:null},
   close(){db.close()}
  };
 }
