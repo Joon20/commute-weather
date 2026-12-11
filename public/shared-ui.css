@@ -344,3 +344,53 @@ body[data-view="traffic"] .shell .route-option strong{color:#342d2a}
 .fortune-import{margin-top:14px;min-height:36px!important;padding:7px 10px!important;font-size:12px!important}
 
 .fortune-import[hidden]{display:none}
+
+/* 화면 아래에서 살짝 떠 있는 공통 캡슐 메뉴 */
+.app-nav,.bottom-nav{
+  bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  width:min(406px,calc(100% - 24px));
+  padding:5px 6px;
+  border:1px solid #e7ddd6;
+  border-radius:999px;
+  background:#fffaf7ed;
+  box-shadow:0 8px 24px #51372724,0 2px 7px #51372712;
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+}
+.app-nav a,.bottom-nav a{
+  min-height:50px;
+  gap:3px;
+  border-radius:999px;
+  color:#70635e;
+  font-weight:500;
+}
+.app-nav a[aria-current],.bottom-nav a[aria-current]{
+  background:#f7e6da;
+  color:#934319;
+  box-shadow:inset 0 1px 2px #ffffffb3;
+}
+.app-nav a[aria-current] svg,.bottom-nav a[aria-current] svg{color:#ce591a}
+.app-nav a:focus-visible,.bottom-nav a:focus-visible{outline:2px solid #b84f1a;outline-offset:-3px}
+
+/* 선택된 메뉴의 배경이 이웃 탭으로 부드럽게 이동합니다. */
+.app-nav.has-sliding-indicator,.bottom-nav.has-sliding-indicator{isolation:isolate}
+.app-nav.has-sliding-indicator::before,.bottom-nav.has-sliding-indicator::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:5px;
+  bottom:5px;
+  left:6px;
+  width:calc((100% - 12px) / 5);
+  border-radius:999px;
+  background:#f7e6da;
+  box-shadow:inset 0 1px 2px #ffffffb3;
+  transform:translateX(calc(var(--nav-index,0) * 100%));
+  transition:transform 340ms cubic-bezier(.22,.8,.2,1);
+  pointer-events:none;
+}
+.app-nav.has-sliding-indicator a,.bottom-nav.has-sliding-indicator a{position:relative;z-index:1}
+.app-nav.has-sliding-indicator a[aria-current],.bottom-nav.has-sliding-indicator a[aria-current]{background:transparent;box-shadow:none}
+@media(prefers-reduced-motion:reduce){
+  .app-nav.has-sliding-indicator::before,.bottom-nav.has-sliding-indicator::before{transition:none}
+}

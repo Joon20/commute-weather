@@ -32,10 +32,10 @@
 .daily-dream .tiles .bar-icon,.daily-dream .tiles .score-weather .bar-icon,.daily-dream .tiles .traffic .bar-icon{background:#ffffff36}
 .daily-dream .tiles .connect-icon{background:#ffffff3d;color:#fff}
 .daily-dream .tiles .connect-icon::before,.daily-dream .tiles .connect-icon::after{background:#fff}
-.daily-dream .app-nav{background:#393149f2;border-color:#ffffff29;box-shadow:0 -7px 26px #231b2c26}
+.daily-dream .app-nav{background:linear-gradient(135deg,#40394bef,#282631f2);border-color:#ffffff35;box-shadow:0 10px 28px #24172d4a,0 2px 8px #24172d24}
 .daily-dream .app-nav a{color:#e9e3f0}
-.daily-dream .app-nav a[aria-current]{background:#ffffff25;color:#fff}
-.daily-dream .app-nav a[aria-current] svg{color:#f3c5c4}
+.daily-dream .app-nav a[aria-current]{background:linear-gradient(145deg,#ffffff35,#ffffff1d);color:#fff;box-shadow:inset 0 1px 2px #ffffff30}
+.daily-dream .app-nav a[aria-current] svg{color:#ffc29c}
 .daily-dream #detail-dialog .sheet,.daily-dream #share-dialog .sheet{background:#504357f7;box-shadow:0 -12px 40px #231a2f4d}
 .daily-dream .hero-emoji.is-sunny::before{background:radial-gradient(circle,#ffe7a07a,#f5bbac38 43%,transparent 72%)}
 @media(max-width:350px){.daily-dream .hero-description{font-size:10px;letter-spacing:-.06em}.daily-dream .letter-button{padding:13px}.daily-dream .letter-copy strong{font-size:13px}}
@@ -55,7 +55,9 @@
 .daily-dream .tiles .score-world .bar-content{top:auto;bottom:15px;height:auto;flex-direction:row;padding:0 16px;align-items:center}
 .daily-dream .tiles .traffic .bar-fill{width:100%;height:var(--fill);right:0;top:auto;bottom:0}
 .daily-dream .tiles .health-connect .connect-content,.daily-dream .tiles .busy-connect .connect-content{inset:40px 0 0}
-.daily-dream .app-nav{backdrop-filter:none;-webkit-backdrop-filter:none}
+.daily-dream .app-nav{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.daily-dream .app-nav.has-sliding-indicator::before{background:linear-gradient(145deg,#ffffff35,#ffffff1d);box-shadow:inset 0 1px 2px #ffffff30}
+.daily-dream .app-nav.has-sliding-indicator a[aria-current]{background:transparent;box-shadow:none}
 @keyframes daily-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .daily-dream .hero,.daily-dream .letter-button,.daily-dream .tiles .tile-bar{animation:daily-arrive 600ms cubic-bezier(.2,.7,.2,1) backwards}
 .daily-dream .letter-button{animation-delay:100ms}
